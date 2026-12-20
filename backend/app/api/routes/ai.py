@@ -1,11 +1,11 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 
 from backend.app.api.dependencies import CurrentUser, DatabaseSession
 from backend.app.models import AIConversation, AIMessage
-from backend.app.schemas_ai import AIConversationDetailResponse, AIConversationResponse, ChatRequest, ChatResponse
-from backend.app.services.expense_coach import (
+from backend.app.ai.schemas import AIConversationDetailResponse, AIConversationResponse, ChatRequest, ChatResponse
+from backend.app.ai.expense_coach import (
     ExpenseCoachConfigurationError,
     ExpenseCoachCreditsError,
     ExpenseCoachProviderError,
@@ -79,3 +79,19 @@ async def get_conversation(conversation_id: int, db: DatabaseSession, current_us
     if conversation is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found.")
     return conversation
+
+
+@router.delete("/conversations/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_conversation(conversation_id: int, db: DatabaseSession, current_user: CurrentUser) -> Response:
+    conversation = await db.scalar(
+        select(AIConversation).where(
+            AIConversation.id == conversation_id,
+            AIConversation.user_id == current_user.id,
+        )
+    )
+    if conversation is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found.")
+
+    await db.delete(conversation)
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

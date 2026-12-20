@@ -1,6 +1,13 @@
 import { apiRequest } from "@/lib/api-client";
 import type { Expense, ExpenseCreate, ExpenseFilters, ExpenseUpdate } from "./types";
 
+export type CategoryDistribution = {
+  start_date: string;
+  end_date: string;
+  total: string;
+  categories: { category: string; amount: string; entry_count: number }[];
+};
+
 function buildQuery(filters: ExpenseFilters) {
   const params = new URLSearchParams();
   for (const key of ["category", "start_date", "end_date"] as const) {
@@ -13,6 +20,10 @@ function buildQuery(filters: ExpenseFilters) {
 }
 
 export const expensesApi = {
+  categoryDistribution(token: string, startDate: string, endDate: string) {
+    const params = new URLSearchParams({ start_date: startDate, end_date: endDate });
+    return apiRequest<CategoryDistribution>(`/expenses/category-distribution?${params}`, {}, token);
+  },
   list(token: string, filters: ExpenseFilters) {
     return apiRequest<Expense[]>(`/expenses?${buildQuery(filters)}`, {}, token);
   },

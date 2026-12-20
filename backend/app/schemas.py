@@ -49,3 +49,16 @@ class ExpenseResponse(ExpenseCreate):
     created_at: datetime
     updated_at: datetime
     model_config = ConfigDict(from_attributes=True)
+
+
+class CategoryDistributionItem(BaseModel):
+    category: str
+    amount: Decimal
+    entry_count: int
+
+
+class CategoryDistributionResponse(BaseModel):
+    start_date: Date
+    end_date: Date
+    total: Decimal
+    categories: list[CategoryDistributionItem]

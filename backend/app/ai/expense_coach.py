@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.config import settings
-from backend.app.schemas_ai import ComparePeriodsToolInput, SpendingSummaryToolInput
+from backend.app.ai.schemas import ComparePeriodsToolInput, SpendingSummaryToolInput
 from backend.app.services.expense_analysis import compare_spending_periods, get_spending_summary
 
 
@@ -127,6 +127,7 @@ async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, histor
                     tools=TOOLS,
                     tool_choice="auto",
                     max_tokens=1000,
+                    temperature=0.2
                 )
                 if not response.choices:
                     raise ExpenseCoachProviderError("The AI provider returned an empty response.")

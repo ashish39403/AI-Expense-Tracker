@@ -1,14 +1,36 @@
 from datetime import date
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from backend.app.api.dependencies import CurrentUser, DatabaseSession
 from backend.app.models import Expense
-from backend.app.schemas import ExpenseCreate, ExpenseResponse, ExpenseUpdate
+from backend.app.schemas import CategoryDistributionResponse, ExpenseCreate, ExpenseResponse, ExpenseUpdate
 
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
+
+
+@router.get("/category-distribution", response_model=CategoryDistributionResponse)
+async def category_distribution(
+    db: DatabaseSession,
+    current_user: CurrentUser,
+    start_date: date,
+    end_date: date,
+) -> CategoryDistributionResponse:
+    if start_date > end_date:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="start_date must be on or before end_date")
+
+    statement = (
+        select(Expense.category, func.sum(Expense.amount), func.count(Expense.id))
+        .where(Expense.user_id == current_user.id, Expense.date >= start_date, Expense.date <= end_date)
+        .group_by(Expense.category)
+        .order_by(func.sum(Expense.amount).desc())
+    )
+    rows = (await db.execute(statement)).all()
+    categories = [{"category": name, "amount": amount, "entry_count": count} for name, amount, count in rows]
+    total = sum((row["amount"] for row in categories), start=0)
+    return CategoryDistributionResponse(start_date=start_date, end_date=end_date, total=total, categories=categories)
 
 
 async def find_owned_expense(expense_id: int, user_id: int, db: DatabaseSession) -> Expense:

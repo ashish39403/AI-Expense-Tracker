@@ -14,4 +14,7 @@ export const aiCoachApi = {
   getConversation(token: string, conversationId: number) {
     return apiRequest<AIConversationDetail>(`/ai/conversations/${conversationId}`, {}, token);
   },
+  deleteConversation(token: string, conversationId: number) {
+    return apiRequest<void>(`/ai/conversations/${conversationId}`, { method: "DELETE" }, token);
+  },
 };

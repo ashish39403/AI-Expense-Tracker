@@ -13,10 +13,12 @@ export type ExpenseCoachChatState = {
   error: string | null;
   isSending: boolean;
   isLoadingHistory: boolean;
+  isDeletingConversation: boolean;
   setDraft: (value: string) => void;
   sendMessage: (value: string) => Promise<void>;
   startNewChat: () => void;
   openConversation: (id: number) => Promise<void>;
+  deleteConversation: (id: number) => Promise<void>;
 };
 
 export function useAICoachChat(token: string, onSessionExpired: () => void): ExpenseCoachChatState {
@@ -27,6 +29,7 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+  const [isDeletingConversation, setIsDeletingConversation] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
@@ -53,7 +56,7 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
   }, [token, onSessionExpired]);
 
   async function openConversation(id: number) {
-    if (isSending) return;
+    if (isSending || isDeletingConversation) return;
     setError(null);
     setIsLoadingHistory(true);
     try {
@@ -70,7 +73,7 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
 
   async function sendMessage(value: string) {
     const message = value.trim();
-    if (!message || isSending || isLoadingHistory) return;
+    if (!message || isSending || isLoadingHistory || isDeletingConversation) return;
     setError(null);
     setDraft("");
     setMessages((current) => [...current, { id: crypto.randomUUID(), role: "user", text: message }]);
@@ -89,12 +92,32 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
   }
 
   function startNewChat() {
-    if (isSending) return;
+    if (isSending || isDeletingConversation) return;
     setConversationId(null);
     setMessages([]);
     setDraft("");
     setError(null);
   }
 
-  return { messages, conversations, conversationId, draft, error, isSending, isLoadingHistory, setDraft, sendMessage, startNewChat, openConversation };
+  async function deleteConversation(id: number) {
+    if (isSending || isLoadingHistory || isDeletingConversation) return;
+    setIsDeletingConversation(true);
+    setError(null);
+    try {
+      await aiCoachApi.deleteConversation(token, id);
+      setConversations((current) => current.filter((conversation) => conversation.id !== id));
+      if (conversationId === id) {
+        setConversationId(null);
+        setMessages([]);
+        setDraft("");
+      }
+    } catch (deleteError) {
+      if (deleteError instanceof ApiError && deleteError.status === 401) onSessionExpired();
+      throw deleteError;
+    } finally {
+      setIsDeletingConversation(false);
+    }
+  }
+
+  return { messages, conversations, conversationId, draft, error, isSending, isLoadingHistory, isDeletingConversation, setDraft, sendMessage, startNewChat, openConversation, deleteConversation };
 }

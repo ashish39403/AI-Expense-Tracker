@@ -3,6 +3,7 @@ import { ArrowRight, LockKeyhole } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Brand } from "@/features/dashboard/components/brand";
@@ -46,6 +47,7 @@ export function AuthScreen({ error, onAuthenticated }: AuthScreenProps) {
         <p className="auth-visual-footnote">Your expenses. Your account. Your data.</p>
       </section>
       <section className="auth-panel">
+        <div className="auth-theme-toggle"><ThemeToggle /></div>
         <div className="auth-form-wrap">
           <div className="auth-mobile-brand"><Brand /></div>
           <span className="auth-icon"><LockKeyhole aria-hidden="true" /></span>
