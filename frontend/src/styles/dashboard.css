@@ -278,6 +278,9 @@
 .ai-new-chat { height: 34px; gap: 7px; padding-inline: 11px; border-radius: 10px; font-size: 10px; }
 .ai-new-chat svg { width: 13px; height: 13px; }
 .ai-chat-body { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.ai-history-loading { display: flex; min-height: 160px; flex: 1; align-items: center; justify-content: center; gap: 9px; color: var(--muted-foreground); font-size: 10px; }
+.ai-history-spinner { width: 16px; height: 16px; border: 2px solid color-mix(in oklab, var(--primary) 20%, transparent); border-top-color: var(--primary); border-radius: 50%; animation: ai-history-spin .7s linear infinite; }
+@keyframes ai-history-spin { to { transform: rotate(360deg); } }
 .ai-welcome-state { display: flex; width: min(100%, 760px); flex: 1; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; padding: 38px 30px 26px; text-align: center; }
 .ai-orb-wrap { display: grid; width: 112px; height: 112px; place-items: center; margin-bottom: 20px; border: 1px solid color-mix(in oklab, var(--primary) 13%, transparent); border-radius: 50%; background: color-mix(in oklab, white 58%, transparent); box-shadow: 0 0 0 9px color-mix(in oklab, var(--primary) 4%, transparent), 0 10px 38px color-mix(in oklab, var(--primary) 13%, transparent); }
 .ai-orb { display: grid; width: 78px; height: 78px; place-items: center; border: 1px solid color-mix(in oklab, white 65%, transparent); border-radius: 50%; color: white; background: radial-gradient(circle at 32% 22%, color-mix(in oklab, var(--hero-glow) 88%, white), transparent 36%), linear-gradient(145deg, var(--hero-start), var(--hero-end)); box-shadow: inset 0 2px 8px color-mix(in oklab, white 42%, transparent), 0 8px 22px color-mix(in oklab, var(--primary) 33%, transparent); }
@@ -475,7 +478,7 @@
   .ai-widget-header-actions { gap: 2px; }
   .ai-widget-header-actions > .button { width: 27px; height: 27px; }
   .ai-conversation-select { width: 82px; height: 26px; font-size: 7px; }
-  .ai-widget-header-actions .ai-readonly-badge { gap: 5px; height: 23px; padding-inline: 6px; font-size: 7px; }
+  .ai-widget-header-actions .ai-readonly-badge { display: none; }
   .ai-welcome-state--widget { padding: 18px 12px 10px; }
   .ai-welcome-state--widget h2 { font-size: 18px; }
   .ai-welcome-state--widget .ai-welcome-description { font-size: 8px; }

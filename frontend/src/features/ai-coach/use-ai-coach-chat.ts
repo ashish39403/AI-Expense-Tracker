@@ -76,23 +76,30 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
     if (!message || isSending || isLoadingHistory || isDeletingConversation) return;
     setError(null);
     setDraft("");
-    setMessages((current) => [...current, { id: crypto.randomUUID(), role: "user", text: message }]);
+    const pendingMessageId = crypto.randomUUID();
+    setMessages((current) => [...current, { id: pendingMessageId, role: "user", text: message }]);
     setIsSending(true);
     try {
       const response = await aiCoachApi.chat(token, message, conversationId);
       setConversationId(response.conversation_id);
       setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", text: response.answer }]);
-      setConversations(await aiCoachApi.listConversations(token));
+      void aiCoachApi.listConversations(token).then(setConversations).catch((historyError) => {
+        if (historyError instanceof ApiError && historyError.status === 401) onSessionExpired();
+      });
     } catch (requestError) {
+      setMessages((current) => current.filter((item) => item.id !== pendingMessageId));
       if (requestError instanceof ApiError && requestError.status === 401) onSessionExpired();
-      else setError(requestError instanceof Error ? requestError.message : "The expense coach couldn't answer right now.");
+      else {
+        setDraft(message);
+        setError(requestError instanceof Error ? requestError.message : "The expense coach couldn't answer right now.");
+      }
     } finally {
       setIsSending(false);
     }
   }
 
   function startNewChat() {
-    if (isSending || isDeletingConversation) return;
+    if (isSending || isLoadingHistory || isDeletingConversation) return;
     setConversationId(null);
     setMessages([]);
     setDraft("");

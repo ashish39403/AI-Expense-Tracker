@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bot, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
+import { Bot, MessageSquarePlus, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -80,7 +80,7 @@ export function AICoachWidget({ chat, email }: AICoachWidgetProps) {
                   <Trash2 aria-hidden="true" />
                 </Button>
               )}
-              <Button variant="ghost" size="icon-sm" onClick={chat.startNewChat} disabled={chat.isSending || chat.isDeletingConversation} aria-label="Start a new chat" title="New chat"><RotateCcw aria-hidden="true" /></Button>
+              <Button variant="ghost" size="icon-sm" onClick={chat.startNewChat} disabled={chat.isSending || chat.isLoadingHistory || chat.isDeletingConversation} aria-label="Start a new chat" title="New chat"><MessageSquarePlus aria-hidden="true" /></Button>
               <DialogClose asChild><Button variant="ghost" size="icon-sm" aria-label="Close expense coach"><X aria-hidden="true" /></Button></DialogClose>
             </div>
           </header>
@@ -100,7 +100,7 @@ export function AICoachWidget({ chat, email }: AICoachWidgetProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this conversation?</AlertDialogTitle>
             <AlertDialogDescription>
-              “{conversationToDelete?.title}” and all of its messages will be permanently deleted from your account.
+              {`\"${conversationToDelete?.title ?? "This conversation"}\" and all of its messages will be permanently deleted from your account.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

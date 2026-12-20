@@ -38,7 +38,12 @@ export function AICoachChat({ chat, email, layout }: AICoachChatProps) {
 
   return (
     <div className={`ai-chat-body ai-chat-body--${layout}`}>
-      {chat.messages.length === 0 ? (
+      {chat.isLoadingHistory ? (
+        <div className="ai-history-loading" role="status" aria-live="polite">
+          <span className="ai-history-spinner" aria-hidden="true" />
+          <span>Loading conversation…</span>
+        </div>
+      ) : chat.messages.length === 0 ? (
         <div className={`ai-welcome-state${layout === "widget" ? " ai-welcome-state--widget" : ""}`}>
           <div className="ai-orb-wrap" aria-hidden="true"><div className="ai-orb"><Sparkles /></div></div>
           <p className="ai-welcome-kicker"><span className="ai-live-dot" />Your account is connected</p>
