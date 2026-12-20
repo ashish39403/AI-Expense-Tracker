@@ -1,16 +1,19 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from fastapi import APIRouter, HTTPException, Response, status
 
 from backend.app.api.dependencies import CurrentUser, DatabaseSession
 from backend.app.models import AIConversation, AIMessage
-from backend.app.ai.schemas import AIConversationDetailResponse, AIConversationResponse, ChatRequest, ChatResponse
+from backend.app.ai.schemas import AIActionResponse, AIConversationDetailResponse, AIConversationResponse, ChatRequest, ChatResponse
 from backend.app.ai.expense_coach import (
     ExpenseCoachConfigurationError,
     ExpenseCoachCreditsError,
     ExpenseCoachProviderError,
     ask_expense_coach,
 )
+from backend.app.services.expenses import delete_user_expense
 
 
 router = APIRouter(prefix="/ai", tags=["AI Expense Coach"])
@@ -49,13 +52,12 @@ async def chat_with_expense_coach(payload: ChatRequest, db: DatabaseSession, cur
         db.add(conversation)
         await db.flush()
 
-    db.add_all([
-        AIMessage(conversation_id=conversation.id, role="user", content=payload.message),
-        AIMessage(conversation_id=conversation.id, role="assistant", content=coach_response.text, chart_data=coach_response.chart_data),
-    ])
+    assistant_message = AIMessage(conversation_id=conversation.id, role="assistant", content=coach_response.text, chart_data=coach_response.chart_data, action_data=coach_response.action_data)
+    db.add_all([AIMessage(conversation_id=conversation.id, role="user", content=payload.message), assistant_message])
+    await db.flush()
     conversation.updated_at = func.now()
     await db.commit()
-    return ChatResponse(conversation_id=conversation.id, answer=coach_response.text, chart_data=coach_response.chart_data)
+    return ChatResponse(conversation_id=conversation.id, message_id=assistant_message.id, answer=coach_response.text, chart_data=coach_response.chart_data, action_data=coach_response.action_data, expenses_changed=coach_response.expenses_changed)
 
 
 @router.get("/conversations", response_model=list[AIConversationResponse])
@@ -79,6 +81,66 @@ async def get_conversation(conversation_id: int, db: DatabaseSession, current_us
     if conversation is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found.")
     return conversation
+
+
+async def resolve_delete_action(
+    conversation_id: int,
+    message_id: int,
+    resolution: str,
+    db: DatabaseSession,
+    current_user: CurrentUser,
+) -> AIActionResponse:
+    message = await db.scalar(
+        select(AIMessage)
+        .join(AIConversation, AIConversation.id == AIMessage.conversation_id)
+        .where(
+            AIMessage.id == message_id,
+            AIMessage.conversation_id == conversation_id,
+            AIMessage.role == "assistant",
+            AIConversation.user_id == current_user.id,
+        )
+    )
+    if message is None or not message.action_data or message.action_data.get("type") != "delete_expense":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pending expense deletion not found.")
+
+    action_data = dict(message.action_data)
+    current_status = action_data.get("status")
+    if current_status == resolution:
+        return AIActionResponse(action_data=action_data)
+    if current_status != "pending":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This deletion request has already been resolved.")
+
+    expires_at = datetime.fromisoformat(action_data["expires_at"])
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at <= datetime.now(timezone.utc):
+        action_data["status"] = "expired"
+        message.action_data = action_data
+        await db.commit()
+        raise HTTPException(status_code=status.HTTP_410_GONE, detail="This deletion confirmation expired. Ask the coach to prepare it again.")
+
+    if resolution == "confirmed":
+        expense = await delete_user_expense(db, current_user.id, int(action_data["expense"]["id"]), commit=False)
+        if expense is None:
+            action_data["status"] = "unavailable"
+            message.action_data = action_data
+            await db.commit()
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="This expense no longer exists in your account.")
+
+    action_data["status"] = resolution
+    message.action_data = action_data
+    await db.commit()
+    return AIActionResponse(action_data=action_data)
+
+
+@router.post("/conversations/{conversation_id}/messages/{message_id}/confirm-delete", response_model=AIActionResponse)
+async def confirm_expense_deletion(conversation_id: int, message_id: int, db: DatabaseSession, current_user: CurrentUser) -> AIActionResponse:
+    return await resolve_delete_action(conversation_id, message_id, "confirmed", db, current_user)
+
+
+@router.post("/conversations/{conversation_id}/messages/{message_id}/cancel-delete", response_model=AIActionResponse)
+async def cancel_expense_deletion(conversation_id: int, message_id: int, db: DatabaseSession, current_user: CurrentUser) -> AIActionResponse:
+    return await resolve_delete_action(conversation_id, message_id, "cancelled", db, current_user)
 
 
 @router.delete("/conversations/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)

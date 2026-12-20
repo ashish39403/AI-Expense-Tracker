@@ -361,6 +361,19 @@
 .ai-message-content { gap: 5px; }
 .ai-message-content [data-slot="message-header"], .ai-message-content [data-slot="message-footer"] { padding-inline: 9px; font-size: 9px; }
 .ai-message-bubble { max-width: min(720px, 80vw); }
+.ai-action-card { width: min(560px, 100%); margin-top: 10px; padding: 13px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: 0 10px 28px color-mix(in oklab, var(--foreground) 5%, transparent); }
+.ai-action-card__expense { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ai-action-card__icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 11px; color: var(--destructive); background: color-mix(in oklab, var(--destructive) 10%, var(--card)); }
+.ai-action-card__icon svg { width: 16px; height: 16px; }
+.ai-action-card__expense > div { display: grid; min-width: 0; gap: 2px; }
+.ai-action-card__expense > div span { overflow: hidden; color: var(--muted-foreground); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.ai-action-card__amount { margin-left: auto; white-space: nowrap; font-size: 12px; }
+.ai-action-card__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); }
+.ai-action-card__controls > span, .ai-action-card__status { color: var(--muted-foreground); font-size: 11px; }
+.ai-action-card__controls > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.ai-action-card__status { margin: 10px 0 0; }
+.ai-action-card--confirmed .ai-action-card__status { color: var(--destructive); }
+.ai-action-card--cancelled .ai-action-card__status { color: var(--chart-2); }
 .ai-message-bubble [data-slot="bubble-content"] { padding: 12px 14px; border-radius: 15px; font-size: 12px; line-height: 1.7; }
 .ai-message-bubble[data-align="end"] [data-slot="bubble-content"] { color: var(--secondary-foreground); background: color-mix(in oklab, var(--secondary) 86%, white); }
 .ai-expense-chart { width: min(100%, 470px); overflow: hidden; padding: 10px; border: 1px solid color-mix(in oklab, var(--primary) 12%, var(--border)); border-radius: 14px; background: color-mix(in oklab, var(--card) 94%, var(--secondary)); }

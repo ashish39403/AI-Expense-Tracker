@@ -63,7 +63,7 @@ export function DashboardPage({ token, user, onUserUpdated, onSignOut, onSession
   const [isDeleting, setIsDeleting] = useState(false);
   const aiCoachChat = useAICoachChat(token, onSessionExpired);
 
-  const queryKey = JSON.stringify({ token, filters, reloadKey });
+  const queryKey = JSON.stringify({ token, filters, reloadKey, aiExpenseChange: aiCoachChat.expenseChangeVersion });
   const isLoading = resolvedQuery !== queryKey;
   // The list endpoint is paginated. Each page is real data returned by GET /expenses.
   useEffect(() => {
@@ -175,7 +175,7 @@ export function DashboardPage({ token, user, onUserUpdated, onSignOut, onSession
           <div className="overview-grid"><BalanceCard total={total} recordCount={expenses.length} onAddExpense={startCreate} /><section className="spending-note-card" aria-label="Category insight"><div className="insight-sparkle" aria-hidden="true">✦</div><span className="insight-label">From your loaded records</span><h2>{topCategory ? `${topCategory} is your largest category.` : "Your spending insights start here."}</h2><p>{topCategory ? `Your ${topCategory.toLowerCase()} expenses currently add up to ${formatCurrency(expenses.filter((expense) => expense.category === topCategory).reduce((sum, expense) => sum + Number(expense.amount), 0))}.` : "Add an expense and your real category totals will appear here."}</p><div className="insight-footer"><span className="insight-bar"><i style={{ width: expenses.length ? `${Math.round(expenses.filter((expense) => expense.category === topCategory).reduce((sum, expense) => sum + Number(expense.amount), 0) / (total || 1) * 100)}%` : "0%" }} /></span><span>{expenses.length} loaded record{expenses.length === 1 ? "" : "s"}</span></div></section></div>
 
           <ScrollReveal delay={40}><SummaryCards total={total} transactionCount={expenses.length} averageAmount={averageAmount} topCategory={topCategory} /></ScrollReveal>
-          <section className="analysis-grid" aria-label="Expense analysis"><Suspense fallback={<Card className="panel-card chart-loading"><Skeleton className="h-5 w-36" /><Skeleton className="h-40 w-full" /></Card>}><ScrollReveal delay={70}><SpendingChart expenses={expenses} /></ScrollReveal><ScrollReveal delay={130}><CategoryBreakdown token={token} reloadKey={reloadKey} onSessionExpired={onSessionExpired} /></ScrollReveal></Suspense></section>
+          <section className="analysis-grid" aria-label="Expense analysis"><Suspense fallback={<Card className="panel-card chart-loading"><Skeleton className="h-5 w-36" /><Skeleton className="h-40 w-full" /></Card>}><ScrollReveal delay={70}><SpendingChart expenses={expenses} /></ScrollReveal><ScrollReveal delay={130}><CategoryBreakdown token={token} reloadKey={reloadKey + aiCoachChat.expenseChangeVersion} onSessionExpired={onSessionExpired} /></ScrollReveal></Suspense></section>
           <ScrollReveal delay={50}><ExpenseList expenses={expenses} filters={filters} isLoading={isLoading} hasMore={hasMore} isLoadingMore={isLoadingMore} onFiltersChange={updateFilters} onLoadMore={() => void loadMore()} onSelectExpense={(id) => void openExpense(id)} onAddExpense={startCreate} /></ScrollReveal>
           <footer className="dashboard-footer"><span>Expense records are loaded from your account.</span><span>Amounts shown in Indian rupees</span></footer>
           </>}

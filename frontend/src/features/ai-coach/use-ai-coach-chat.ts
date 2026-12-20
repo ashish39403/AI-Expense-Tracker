@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
 import { ApiError } from "@/lib/api-client";
-import { aiCoachApi, type AIChartData, type AIConversationSummary } from "./api";
+import { aiCoachApi, type AIChartData, type AIConversationSummary, type AIExpenseActionData } from "./api";
 
-export type CoachMessage = { id: string; role: "user" | "assistant"; text: string; chartData?: AIChartData | null };
+export type CoachMessage = { id: string; role: "user" | "assistant"; text: string; chartData?: AIChartData | null; actionData?: AIExpenseActionData | null };
 
 export type ExpenseCoachChatState = {
   messages: CoachMessage[];
@@ -14,11 +14,14 @@ export type ExpenseCoachChatState = {
   isSending: boolean;
   isLoadingHistory: boolean;
   isDeletingConversation: boolean;
+  expenseChangeVersion: number;
+  resolvingActionId: number | null;
   setDraft: (value: string) => void;
   sendMessage: (value: string) => Promise<void>;
   startNewChat: () => void;
   openConversation: (id: number) => Promise<void>;
   deleteConversation: (id: number) => Promise<void>;
+  resolveExpenseDeletion: (messageId: number, resolution: "confirm" | "cancel") => Promise<void>;
 };
 
 export function useAICoachChat(token: string, onSessionExpired: () => void): ExpenseCoachChatState {
@@ -30,6 +33,8 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
   const [isSending, setIsSending] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [isDeletingConversation, setIsDeletingConversation] = useState(false);
+  const [expenseChangeVersion, setExpenseChangeVersion] = useState(0);
+  const [resolvingActionId, setResolvingActionId] = useState<number | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -42,7 +47,7 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
           const latest = await aiCoachApi.getConversation(token, list[0].id);
           if (!isCurrent) return;
           setConversationId(latest.id);
-          setMessages(latest.messages.map((item) => ({ id: String(item.id), role: item.role, text: item.content })));
+          setMessages(latest.messages.map((item) => ({ id: String(item.id), role: item.role, text: item.content, chartData: item.chart_data, actionData: item.action_data })));
         }
       } catch (loadError) {
         if (loadError instanceof ApiError && loadError.status === 401) onSessionExpired();
@@ -62,7 +67,7 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
     try {
       const detail = await aiCoachApi.getConversation(token, id);
       setConversationId(detail.id);
-      setMessages(detail.messages.map((item) => ({ id: String(item.id), role: item.role, text: item.content, chartData: item.chart_data })));
+      setMessages(detail.messages.map((item) => ({ id: String(item.id), role: item.role, text: item.content, chartData: item.chart_data, actionData: item.action_data })));
     } catch (loadError) {
       if (loadError instanceof ApiError && loadError.status === 401) onSessionExpired();
       else setError(loadError instanceof Error ? loadError.message : "Couldn't load this conversation.");
@@ -82,7 +87,8 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
     try {
       const response = await aiCoachApi.chat(token, message, conversationId);
       setConversationId(response.conversation_id);
-      setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", text: response.answer, chartData: response.chart_data }]);
+      setMessages((current) => [...current, { id: String(response.message_id), role: "assistant", text: response.answer, chartData: response.chart_data, actionData: response.action_data }]);
+      if (response.expenses_changed) setExpenseChangeVersion((value) => value + 1);
       void aiCoachApi.listConversations(token).then(setConversations).catch((historyError) => {
         if (historyError instanceof ApiError && historyError.status === 401) onSessionExpired();
       });
@@ -126,5 +132,27 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
     }
   }
 
-  return { messages, conversations, conversationId, draft, error, isSending, isLoadingHistory, isDeletingConversation, setDraft, sendMessage, startNewChat, openConversation, deleteConversation };
+  async function resolveExpenseDeletion(messageId: number, resolution: "confirm" | "cancel") {
+    if (!conversationId || resolvingActionId !== null) return;
+    setResolvingActionId(messageId);
+    setError(null);
+    try {
+      const result = resolution === "confirm"
+        ? await aiCoachApi.confirmExpenseDeletion(token, conversationId, messageId)
+        : await aiCoachApi.cancelExpenseDeletion(token, conversationId, messageId);
+      setMessages((current) => current.map((item) => item.id === String(messageId) ? { ...item, actionData: result.action_data } : item));
+      if (result.action_data.status === "confirmed") setExpenseChangeVersion((value) => value + 1);
+    } catch (actionError) {
+      if (actionError instanceof ApiError && (actionError.status === 404 || actionError.status === 410)) {
+        const status = actionError.status === 410 ? "expired" : "unavailable";
+        setMessages((current) => current.map((item) => item.id === String(messageId) && item.actionData ? { ...item, actionData: { ...item.actionData, status } } : item));
+      }
+      if (actionError instanceof ApiError && actionError.status === 401) onSessionExpired();
+      setError(actionError instanceof Error ? actionError.message : "Couldn't resolve this expense action.");
+    } finally {
+      setResolvingActionId(null);
+    }
+  }
+
+  return { messages, conversations, conversationId, draft, error, isSending, isLoadingHistory, isDeletingConversation, expenseChangeVersion, resolvingActionId, setDraft, sendMessage, startNewChat, openConversation, deleteConversation, resolveExpenseDeletion };
 }

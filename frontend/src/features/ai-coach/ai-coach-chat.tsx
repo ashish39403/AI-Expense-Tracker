@@ -1,5 +1,5 @@
 import { lazy, Suspense, type FormEvent, type KeyboardEvent } from "react";
-import { Bot, ChartNoAxesCombined, RotateCcw, Send, Sparkles } from "lucide-react";
+import { Bot, ChartNoAxesCombined, Check, RotateCcw, Send, Sparkles, Trash2 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -8,6 +8,7 @@ import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { InputGroup, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group";
 import { Message, MessageAvatar, MessageContent, MessageFooter, MessageHeader } from "@/components/ui/message";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller";
+import { formatCurrency } from "@/lib/format";
 import type { ExpenseCoachChatState } from "./use-ai-coach-chat";
 
 const ExpenseChatChart = lazy(() => import("./expense-chat-chart").then((module) => ({ default: module.ExpenseChatChart })));
@@ -86,6 +87,21 @@ export function AICoachChat({ chat, email, layout }: AICoachChatProps) {
                             <ExpenseChatChart data={message.chartData} />
                           </Suspense>
                         )}
+                        {message.role === "assistant" && message.actionData?.type === "delete_expense" && (
+                          <div className={`ai-action-card ai-action-card--${message.actionData.status}`}>
+                            <div className="ai-action-card__expense">
+                              <span className="ai-action-card__icon" aria-hidden="true"><Trash2 /></span>
+                              <div><strong>{message.actionData.expense.category}</strong><span>{new Date(`${message.actionData.expense.date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}{message.actionData.expense.description ? ` · ${message.actionData.expense.description}` : ""}</span></div>
+                              <strong className="ai-action-card__amount">{formatCurrency(Number(message.actionData.expense.amount))}</strong>
+                            </div>
+                            {message.actionData.status === "pending" ? (
+                              <div className="ai-action-card__controls">
+                                <span>Delete this expense?</span>
+                                <div><Button type="button" size="sm" variant="outline" disabled={chat.resolvingActionId !== null} onClick={() => void chat.resolveExpenseDeletion(Number(message.id), "cancel")}>Keep expense</Button><Button type="button" size="sm" variant="destructive" disabled={chat.resolvingActionId !== null} onClick={() => void chat.resolveExpenseDeletion(Number(message.id), "confirm")}><Check data-icon="inline-start" />{chat.resolvingActionId === Number(message.id) ? "Saving…" : "Confirm delete"}</Button></div>
+                              </div>
+                            ) : <p className="ai-action-card__status">{message.actionData.status === "confirmed" ? "Expense deleted." : message.actionData.status === "cancelled" ? "Expense kept." : message.actionData.status === "expired" ? "This confirmation expired. Ask the coach to prepare it again." : "This expense is no longer available."}</p>}
+                          </div>
+                        )}
                         {index === chat.messages.length - 1 && message.role === "assistant" && <MessageFooter>Based on your expense records</MessageFooter>}
                       </MessageContent>
                     </Message>
@@ -116,7 +132,7 @@ export function AICoachChat({ chat, email, layout }: AICoachChatProps) {
           </InputGroupButton>
         </InputGroup>
         <div className="ai-composer-meta"><span>Enter to send · Shift+Enter for a new line</span><span>{chat.draft.length}/1200</span></div>
-        <p className="ai-coach-scope">The coach can read and summarize your expenses. It can't change them.</p>
+        <p className="ai-coach-scope">The coach can manage expenses you ask it to change. Deletions always need your confirmation.</p>
       </form>
     </div>
   );

@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from backend.app.api.dependencies import CurrentUser, DatabaseSession
 from backend.app.models import Expense
 from backend.app.schemas import CategoryDistributionResponse, ExpenseCreate, ExpenseResponse, ExpenseUpdate
+from backend.app.services.expenses import create_user_expense, delete_user_expense, get_user_expense, list_user_expenses, update_user_expense
 
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
@@ -34,7 +35,7 @@ async def category_distribution(
 
 
 async def find_owned_expense(expense_id: int, user_id: int, db: DatabaseSession) -> Expense:
-    expense = await db.scalar(select(Expense).where(Expense.id == expense_id, Expense.user_id == user_id))
+    expense = await get_user_expense(db, user_id, expense_id)
     if expense is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Expense not found")
     return expense
@@ -42,11 +43,7 @@ async def find_owned_expense(expense_id: int, user_id: int, db: DatabaseSession)
 
 @router.post("", response_model=ExpenseResponse, status_code=status.HTTP_201_CREATED)
 async def create_expense(payload: ExpenseCreate, db: DatabaseSession, current_user: CurrentUser):
-    expense = Expense(**payload.model_dump(), user_id=current_user.id)
-    db.add(expense)
-    await db.commit()
-    await db.refresh(expense)
-    return expense
+    return await create_user_expense(db, current_user.id, payload)
 
 
 @router.get("", response_model=list[ExpenseResponse])
@@ -62,16 +59,7 @@ async def list_expenses(
     if start_date and end_date and start_date > end_date:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="start_date must be on or before end_date")
 
-    statement = select(Expense).where(Expense.user_id == current_user.id)
-    if category:
-        statement = statement.where(Expense.category == category)
-    if start_date:
-        statement = statement.where(Expense.date >= start_date)
-    if end_date:
-        statement = statement.where(Expense.date <= end_date)
-    statement = statement.order_by(Expense.date.desc(), Expense.id.desc()).limit(limit).offset(offset)
-    result = await db.scalars(statement)
-    return list(result.all())
+    return await list_user_expenses(db, current_user.id, category, start_date, end_date, limit, offset)
 
 
 @router.get("/{expense_id}", response_model=ExpenseResponse)
@@ -81,17 +69,15 @@ async def get_expense(expense_id: int, db: DatabaseSession, current_user: Curren
 
 @router.patch("/{expense_id}", response_model=ExpenseResponse)
 async def update_expense(expense_id: int, payload: ExpenseUpdate, db: DatabaseSession, current_user: CurrentUser):
-    expense = await find_owned_expense(expense_id, current_user.id, db)
-    for field, value in payload.model_dump(exclude_unset=True).items():
-        setattr(expense, field, value)
-    await db.commit()
-    await db.refresh(expense)
+    expense = await update_user_expense(db, current_user.id, expense_id, payload)
+    if expense is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Expense not found")
     return expense
 
 
 @router.delete("/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_expense(expense_id: int, db: DatabaseSession, current_user: CurrentUser):
-    expense = await find_owned_expense(expense_id, current_user.id, db)
-    await db.delete(expense)
-    await db.commit()
+    expense = await delete_user_expense(db, current_user.id, expense_id)
+    if expense is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Expense not found")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
