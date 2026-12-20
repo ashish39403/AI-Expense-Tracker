@@ -8,6 +8,8 @@ services:
       - .env
     ports:
       - "8000:8000"
+    volumes:
+      - moneva_media:/app/media
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
@@ -22,3 +24,6 @@ services:
     ports:
       - "5173:80"
     restart: unless-stopped
+
+volumes:
+  moneva_media:

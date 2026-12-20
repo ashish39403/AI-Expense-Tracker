@@ -36,7 +36,7 @@ async def chat_with_expense_coach(payload: ChatRequest, db: DatabaseSession, cur
         history = [{"role": item.role, "content": item.content} for item in reversed(previous_messages)]
 
     try:
-        answer = await ask_expense_coach(db, current_user.id, payload.message, history)
+        coach_response = await ask_expense_coach(db, current_user.id, payload.message, history)
     except ExpenseCoachConfigurationError as error:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
     except ExpenseCoachCreditsError as error:
@@ -51,11 +51,11 @@ async def chat_with_expense_coach(payload: ChatRequest, db: DatabaseSession, cur
 
     db.add_all([
         AIMessage(conversation_id=conversation.id, role="user", content=payload.message),
-        AIMessage(conversation_id=conversation.id, role="assistant", content=answer),
+        AIMessage(conversation_id=conversation.id, role="assistant", content=coach_response.text, chart_data=coach_response.chart_data),
     ])
     conversation.updated_at = func.now()
     await db.commit()
-    return ChatResponse(conversation_id=conversation.id, answer=answer)
+    return ChatResponse(conversation_id=conversation.id, answer=coach_response.text, chart_data=coach_response.chart_data)
 
 
 @router.get("/conversations", response_model=list[AIConversationResponse])

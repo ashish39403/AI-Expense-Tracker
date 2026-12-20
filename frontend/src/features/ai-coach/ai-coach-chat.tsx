@@ -10,6 +10,8 @@ import { Message, MessageAvatar, MessageContent, MessageFooter, MessageHeader } 
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller";
 import type { ExpenseCoachChatState } from "./use-ai-coach-chat";
 
+const ExpenseChatChart = lazy(() => import("./expense-chat-chart").then((module) => ({ default: module.ExpenseChatChart })));
+
 const AssistantMarkdown = lazy(() => import("./assistant-markdown").then((module) => ({ default: module.AssistantMarkdown })));
 
 type AICoachChatProps = { chat: ExpenseCoachChatState; email: string; layout: "page" | "widget" };
@@ -79,6 +81,11 @@ export function AICoachChat({ chat, email, layout }: AICoachChatProps) {
                             ) : message.text}
                           </BubbleContent>
                         </Bubble>
+                        {message.role === "assistant" && message.chartData && (
+                          <Suspense fallback={<div className="ai-expense-chart-loading" role="status">Loading chart…</div>}>
+                            <ExpenseChatChart data={message.chartData} />
+                          </Suspense>
+                        )}
                         {index === chat.messages.length - 1 && message.role === "assistant" && <MessageFooter>Based on your expense records</MessageFooter>}
                       </MessageContent>
                     </Message>

@@ -1,13 +1,16 @@
-import { ChartNoAxesCombined, LayoutDashboard, LogOut, ReceiptText } from "lucide-react";
+import { ChartNoAxesCombined, LayoutDashboard, LogOut, ReceiptText, Settings2 } from "lucide-react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Brand } from "./brand";
 
-export type DashboardSection = "overview" | "insights" | "transactions";
+export type DashboardSection = "overview" | "insights" | "transactions" | "settings";
 
 type SidebarProps = {
   activeSection: DashboardSection;
   email: string;
+  displayName: string | null;
+  avatarUrl: string | null;
   transactionCount: number;
   onNavigate: (section: DashboardSection) => void;
   onSignOut: () => void;
@@ -17,9 +20,10 @@ const navigation = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "insights", label: "Insights", icon: ChartNoAxesCombined },
   { id: "transactions", label: "Expenses", icon: ReceiptText },
+  { id: "settings", label: "Settings", icon: Settings2 },
 ] as const;
 
-export function Sidebar({ activeSection, email, transactionCount, onNavigate, onSignOut }: SidebarProps) {
+export function Sidebar({ activeSection, email, displayName, avatarUrl, transactionCount, onNavigate, onSignOut }: SidebarProps) {
   return (
     <aside className="sidebar">
       <Brand />
@@ -34,9 +38,9 @@ export function Sidebar({ activeSection, email, transactionCount, onNavigate, on
 
       <div className="sidebar-bottom">
         <div className="profile-row">
-          <span className="profile-avatar" aria-hidden="true">{email.slice(0, 1).toUpperCase()}</span>
+          <Avatar className="profile-avatar"><AvatarImage src={avatarUrl ?? undefined} alt="" /><AvatarFallback>{(displayName || email).slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>
           <span className="profile-copy">
-            <strong title={email}>{email}</strong>
+            <strong title={displayName || email}>{displayName || email}</strong>
             <span className="profile-status"><span className="profile-status-dot" />Signed in</span>
           </span>
           <Button className="profile-signout" variant="ghost" size="icon-sm" onClick={onSignOut} aria-label="Sign out" title="Sign out">

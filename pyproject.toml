@@ -9,6 +9,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "email-validator>=2.4.0",
     "fastapi[standard]>=0.168.3",
+    "langsmith>=0.18.0",
     "openai>=3.74.1",
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",

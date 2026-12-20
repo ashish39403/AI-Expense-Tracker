@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
 import { ApiError } from "@/lib/api-client";
-import { aiCoachApi, type AIConversationSummary } from "./api";
+import { aiCoachApi, type AIChartData, type AIConversationSummary } from "./api";
 
-export type CoachMessage = { id: string; role: "user" | "assistant"; text: string };
+export type CoachMessage = { id: string; role: "user" | "assistant"; text: string; chartData?: AIChartData | null };
 
 export type ExpenseCoachChatState = {
   messages: CoachMessage[];
@@ -62,7 +62,7 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
     try {
       const detail = await aiCoachApi.getConversation(token, id);
       setConversationId(detail.id);
-      setMessages(detail.messages.map((item) => ({ id: String(item.id), role: item.role, text: item.content })));
+      setMessages(detail.messages.map((item) => ({ id: String(item.id), role: item.role, text: item.content, chartData: item.chart_data })));
     } catch (loadError) {
       if (loadError instanceof ApiError && loadError.status === 401) onSessionExpired();
       else setError(loadError instanceof Error ? loadError.message : "Couldn't load this conversation.");
@@ -82,7 +82,7 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
     try {
       const response = await aiCoachApi.chat(token, message, conversationId);
       setConversationId(response.conversation_id);
-      setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", text: response.answer }]);
+      setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", text: response.answer, chartData: response.chart_data }]);
       void aiCoachApi.listConversations(token).then(setConversations).catch((historyError) => {
         if (historyError instanceof ApiError && historyError.status === 401) onSessionExpired();
       });

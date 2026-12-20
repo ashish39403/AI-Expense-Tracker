@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,6 +14,7 @@ class Settings(BaseSettings):
     openai_model: str = "anthropic/claude-haiku-5.5"
     ai_timeout_seconds: int = Field(default=30, gt=0, le=120)
     ai_max_tool_calls: int = Field(default=3, gt=0, le=8)
+    media_directory: Path = Path("media")
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

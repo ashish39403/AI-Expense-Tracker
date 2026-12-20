@@ -1,4 +1,5 @@
 import json
+from dataclasses import dataclass
 from datetime import date
 
 from openai import APIStatusError, AsyncOpenAI, OpenAIError
@@ -118,7 +119,13 @@ async def _run_tool(tool_name: str, arguments: str, db: AsyncSession, user_id: i
     raise ExpenseCoachProviderError("The AI requested an unsupported analysis tool.")
 
 
-async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, history: list[dict[str, str]] | None = None) -> str:
+@dataclass(frozen=True)
+class ExpenseCoachAnswer:
+    text: str
+    chart_data: dict | None
+
+
+async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, history: list[dict[str, str]] | None = None) -> ExpenseCoachAnswer:
     api_key = settings.openai_api_key
     if api_key is None or not api_key.get_secret_value().strip():
         raise ExpenseCoachConfigurationError("OPENAI_API_KEY is not configured.")
@@ -137,6 +144,7 @@ async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, histor
         {"role": "user", "content": message},
     ]
     tool_calls_used = 0
+    chart_data = None
 
     try:
         async with client:
@@ -158,7 +166,7 @@ async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, histor
                     answer = (assistant_message.content or "").strip()
                     if not answer:
                         raise ExpenseCoachProviderError("The AI provider returned no answer.")
-                    return answer
+                    return ExpenseCoachAnswer(text=answer, chart_data=chart_data)
 
                 if tool_calls_used + len(tool_calls) > settings.ai_max_tool_calls:
                     raise ExpenseCoachProviderError("The AI analysis reached its tool-call limit.")
@@ -166,6 +174,10 @@ async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, histor
                 messages.append(assistant_message.model_dump(exclude_none=True))
                 for tool_call in tool_calls:
                     result = await _run_tool(tool_call.function.name, tool_call.function.arguments, db, user_id)
+                    if tool_call.function.name == "get_spending_summary":
+                        chart_data = result
+                    elif tool_call.function.name == "compare_spending_periods":
+                        chart_data = result.get("second_period")
                     messages.append({
                         "role": "tool",
                         "tool_call_id": tool_call.id,

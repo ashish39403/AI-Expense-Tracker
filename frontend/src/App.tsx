@@ -48,7 +48,7 @@ function App() {
   }
 
   if (isCheckingSession) return <main className="session-loading"><div className="session-loading-mark" /><p>Connecting to your account...</p></main>;
-  if (token && user) return <DashboardPage token={token} user={user} onSignOut={signOut} onSessionExpired={expireSession} />;
+  if (token && user) return <DashboardPage token={token} user={user} onUserUpdated={setUser} onSignOut={signOut} onSessionExpired={expireSession} />;
   return <AuthScreen error={authError} onAuthenticated={handleAuthenticated} />;
 }
 

@@ -16,15 +16,30 @@ class ChatRequest(BaseModel):
         return value
 
 
+class ExpenseChartCategory(BaseModel):
+    category: str
+    total_spent: str
+    expense_count: int
+
+
+class ExpenseChartData(BaseModel):
+    start_date: date
+    end_date: date
+    total_spent: str
+    by_category: list[ExpenseChartCategory]
+
+
 class ChatResponse(BaseModel):
     conversation_id: int
     answer: str
+    chart_data: ExpenseChartData | None = None
 
 
 class AIMessageResponse(BaseModel):
     id: int
     role: str
     content: str
+    chart_data: ExpenseChartData | None = None
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
 

@@ -3,7 +3,7 @@ import { LogOut, Plus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -26,9 +26,11 @@ import { Sidebar, type DashboardSection } from "./components/sidebar";
 import { SummaryCards } from "./components/summary-cards";
 import { AICoachWidget } from "@/features/ai-coach/ai-coach-widget";
 import { useAICoachChat } from "@/features/ai-coach/use-ai-coach-chat";
+import { useProfileImage } from "@/features/settings/use-profile-image";
 
 const SpendingChart = lazy(() => import("./components/spending-chart").then((module) => ({ default: module.SpendingChart })));
 const CategoryBreakdown = lazy(() => import("./components/category-breakdown").then((module) => ({ default: module.CategoryBreakdown })));
+const SettingsPage = lazy(() => import("@/features/settings/settings-page").then((module) => ({ default: module.SettingsPage })));
 const PAGE_SIZE = 100;
 type ListFilters = { category: string; start_date: string; end_date: string };
 
@@ -41,10 +43,11 @@ function getFriendlyName(email: string) {
   return email.split("@")[0]?.split(/[._-]/)[0] || "there";
 }
 
-type DashboardPageProps = { token: string; user: User; onSignOut: () => void; onSessionExpired: () => void };
+type DashboardPageProps = { token: string; user: User; onUserUpdated: (user: User) => void; onSignOut: () => void; onSessionExpired: () => void };
 
-export function DashboardPage({ token, user, onSignOut, onSessionExpired }: DashboardPageProps) {
+export function DashboardPage({ token, user, onUserUpdated, onSignOut, onSessionExpired }: DashboardPageProps) {
   const [activeSection, setActiveSection] = useState<DashboardSection>("overview");
+  const profileImageUrl = useProfileImage(token, user.avatar_url);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [filters, setFilters] = useState<ListFilters>({ category: "", start_date: "", end_date: "" });
   const [resolvedQuery, setResolvedQuery] = useState("");
@@ -160,12 +163,13 @@ export function DashboardPage({ token, user, onSignOut, onSessionExpired }: Dash
 
   return (
     <div className="app-frame">
-      <Sidebar activeSection={activeSection} email={user.email} transactionCount={expenses.length} onNavigate={navigate} onSignOut={onSignOut} />
+      <Sidebar activeSection={activeSection} email={user.email} displayName={user.display_name} avatarUrl={profileImageUrl} transactionCount={expenses.length} onNavigate={navigate} onSignOut={onSignOut} />
       <div className="app-main">
-        <header className="topbar"><div className="mobile-brand"><Brand /></div><div className="topbar-right"><Badge variant="secondary" className="connection-badge"><span className="connection-dot" />Connected</Badge><span className="topbar-date">{dateLabel}</span><ThemeToggle /><Button variant="outline" size="icon" className="notification-button" aria-label="Reload expenses" onClick={() => setReloadKey((key) => key + 1)}><RefreshCw aria-hidden="true" /></Button><Avatar className="topbar-avatar"><AvatarFallback>{user.email.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar><Button variant="ghost" size="icon-sm" className="mobile-signout" aria-label="Sign out" onClick={onSignOut}><LogOut aria-hidden="true" /></Button></div></header>
+        <header className="topbar"><div className="mobile-brand"><Brand /></div><div className="topbar-right"><Badge variant="secondary" className="connection-badge"><span className="connection-dot" />Connected</Badge><span className="topbar-date">{dateLabel}</span><ThemeToggle /><Button variant="outline" size="icon" className="notification-button" aria-label="Reload expenses" onClick={() => setReloadKey((key) => key + 1)}><RefreshCw aria-hidden="true" /></Button><Button variant="ghost" size="icon" className="topbar-profile-button" onClick={() => navigate("settings")} aria-label="Open account settings" title="Account settings"><Avatar className="topbar-avatar"><AvatarImage src={profileImageUrl ?? undefined} alt="" /><AvatarFallback>{(user.display_name || user.email).slice(0, 1).toUpperCase()}</AvatarFallback></Avatar></Button><Button variant="ghost" size="icon-sm" className="mobile-signout" aria-label="Sign out" onClick={onSignOut}><LogOut aria-hidden="true" /></Button></div></header>
 
         <main className="dashboard-content" id="overview">
-          <section className="welcome-row"><div><p className="eyebrow">YOUR FINANCES, IN FOCUS</p><h1>Welcome, {getFriendlyName(user.email)} <span aria-hidden="true">✦</span></h1><p className="welcome-copy">Your account data, organized in one place.</p></div><Button className="add-expense-button" onClick={startCreate}><Plus data-icon="inline-start" />Add expense</Button></section>
+          {activeSection === "settings" ? <Suspense fallback={<div className="settings-loading" role="status">Opening account settings…</div>}><SettingsPage token={token} user={user} onUserUpdated={onUserUpdated} onSessionExpired={onSessionExpired} /></Suspense> : <>
+          <section className="welcome-row"><div><p className="eyebrow">YOUR FINANCES, IN FOCUS</p><h1>Welcome, {user.display_name || getFriendlyName(user.email)} <span aria-hidden="true">✦</span></h1><p className="welcome-copy">Your account data, organized in one place.</p></div><Button className="add-expense-button" onClick={startCreate}><Plus data-icon="inline-start" />Add expense</Button></section>
 
           {error && <Alert variant="destructive"><AlertTitle>Couldn't load expenses</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
           <div className="overview-grid"><BalanceCard total={total} recordCount={expenses.length} onAddExpense={startCreate} /><section className="spending-note-card" aria-label="Category insight"><div className="insight-sparkle" aria-hidden="true">✦</div><span className="insight-label">From your loaded records</span><h2>{topCategory ? `${topCategory} is your largest category.` : "Your spending insights start here."}</h2><p>{topCategory ? `Your ${topCategory.toLowerCase()} expenses currently add up to ${formatCurrency(expenses.filter((expense) => expense.category === topCategory).reduce((sum, expense) => sum + Number(expense.amount), 0))}.` : "Add an expense and your real category totals will appear here."}</p><div className="insight-footer"><span className="insight-bar"><i style={{ width: expenses.length ? `${Math.round(expenses.filter((expense) => expense.category === topCategory).reduce((sum, expense) => sum + Number(expense.amount), 0) / (total || 1) * 100)}%` : "0%" }} /></span><span>{expenses.length} loaded record{expenses.length === 1 ? "" : "s"}</span></div></section></div>
@@ -174,6 +178,7 @@ export function DashboardPage({ token, user, onSignOut, onSessionExpired }: Dash
           <section className="analysis-grid" aria-label="Expense analysis"><Suspense fallback={<Card className="panel-card chart-loading"><Skeleton className="h-5 w-36" /><Skeleton className="h-40 w-full" /></Card>}><ScrollReveal delay={70}><SpendingChart expenses={expenses} /></ScrollReveal><ScrollReveal delay={130}><CategoryBreakdown token={token} reloadKey={reloadKey} onSessionExpired={onSessionExpired} /></ScrollReveal></Suspense></section>
           <ScrollReveal delay={50}><ExpenseList expenses={expenses} filters={filters} isLoading={isLoading} hasMore={hasMore} isLoadingMore={isLoadingMore} onFiltersChange={updateFilters} onLoadMore={() => void loadMore()} onSelectExpense={(id) => void openExpense(id)} onAddExpense={startCreate} /></ScrollReveal>
           <footer className="dashboard-footer"><span>Expense records are loaded from your account.</span><span>Amounts shown in Indian rupees</span></footer>
+          </>}
         </main>
       </div>
 
