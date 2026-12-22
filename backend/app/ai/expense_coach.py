@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from openai import APIStatusError, AsyncOpenAI, OpenAIError
 from pydantic import ValidationError
+from langsmith.wrappers import wrap_openai
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.config import settings
@@ -14,6 +15,13 @@ from backend.app.ai.schemas import (
     PrepareExpenseDeletionToolInput,
     SpendingSummaryToolInput,
     UpdateExpenseToolInput,
+)
+from backend.app.ai.pii import redact_pii, redact_pii_value
+from backend.app.ai.guard import PromptGuardCreditsError, PromptGuardError, detect_prompt_injection
+from backend.app.ai.output_validation import (
+    AssistantOutputContainsPIIError,
+    AssistantOutputValidationError,
+    validate_assistant_text,
 )
 from backend.app.services.expense_analysis import compare_spending_periods, get_spending_summary
 from backend.app.services.expenses import create_user_expense, get_user_expense, search_user_expenses, update_user_expense
@@ -78,6 +86,8 @@ RESPONSE FORMAT for expense queries (Markdown):
 
 The table format applies ONLY to expense data answers. App-guidance answers: short plain steps, no table. Greetings/refusals: one line.
 """
+
+PII_RESPONSE_BLOCK_MESSAGE = "I can't show this response because it may contain sensitive personal information."
 
 TOOLS = [
     {
@@ -246,16 +256,38 @@ async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, histor
     if not settings.openai_model.strip():
         raise ExpenseCoachConfigurationError("OPENAI_MODEL is not configured.")
 
-    client = AsyncOpenAI(
-        api_key=api_key.get_secret_value(),
-        base_url=settings.openai_base_url,
-        timeout=settings.ai_timeout_seconds,
-        max_retries=1,
+    try:
+        guard_decision = await detect_prompt_injection(message)
+    except PromptGuardCreditsError as error:
+        raise ExpenseCoachCreditsError("AICredits wallet has insufficient balance.") from error
+    except PromptGuardError as error:
+        raise ExpenseCoachProviderError("The prompt-injection guard is temporarily unavailable.") from error
+
+    if guard_decision.prompt_injection:
+        try:
+            guard_response = validate_assistant_text(guard_decision.response)
+        except AssistantOutputValidationError as error:
+            raise ExpenseCoachProviderError("The prompt-injection guard returned invalid output.") from error
+
+        return ExpenseCoachAnswer(
+            text=guard_response,
+            chart_data=None,
+            action_data=None,
+            expenses_changed=False,
+        )
+
+    client = wrap_openai(
+        AsyncOpenAI(
+            api_key=api_key.get_secret_value(),
+            base_url=settings.openai_base_url,
+            timeout=settings.ai_timeout_seconds,
+            max_retries=1,
+        )
     )
     messages = [
         {"role": "system", "content": f"{SYSTEM_PROMPT}\nToday's date is {date.today().isoformat()}."},
-        *(history or []),
-        {"role": "user", "content": message},
+        *(redact_pii_value(item) for item in (history or [])),
+        {"role": "user", "content": redact_pii(message)},
     ]
     tool_calls_used = 0
     chart_data = None
@@ -279,15 +311,25 @@ async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, histor
                 assistant_message = response.choices[0].message
                 tool_calls = assistant_message.tool_calls or []
                 if not tool_calls:
-                    answer = (assistant_message.content or "").strip()
-                    if not answer:
-                        raise ExpenseCoachProviderError("The AI provider returned no answer.")
+                    if response.choices[0].finish_reason == "length":
+                        raise ExpenseCoachProviderError("The AI response was cut off before completion.")
+                    try:
+                        answer = validate_assistant_text(assistant_message.content)
+                    except AssistantOutputContainsPIIError:
+                        return ExpenseCoachAnswer(
+                            text=PII_RESPONSE_BLOCK_MESSAGE,
+                            chart_data=chart_data,
+                            action_data=action_data,
+                            expenses_changed=expenses_changed,
+                        )
+                    except AssistantOutputValidationError as error:
+                        raise ExpenseCoachProviderError("The AI response failed output validation.") from error
                     return ExpenseCoachAnswer(text=answer, chart_data=chart_data, action_data=action_data, expenses_changed=expenses_changed)
 
                 if tool_calls_used + len(tool_calls) > settings.ai_max_tool_calls:
                     raise ExpenseCoachProviderError("The AI analysis reached its tool-call limit.")
 
-                messages.append(assistant_message.model_dump(exclude_none=True))
+                messages.append(redact_pii_value(assistant_message.model_dump(exclude_none=True)))
                 for tool_call in tool_calls:
                     result = await _run_tool(tool_call.function.name, tool_call.function.arguments, db, user_id)
                     if tool_call.function.name == "get_spending_summary":
@@ -300,7 +342,7 @@ async def ask_expense_coach(db: AsyncSession, user_id: int, message: str, histor
                     messages.append({
                         "role": "tool",
                         "tool_call_id": tool_call.id,
-                        "content": json.dumps(result, ensure_ascii=False, default=str),
+                        "content": json.dumps(redact_pii_value(result), ensure_ascii=False, default=str),
                     })
                     tool_calls_used += 1
     except APIStatusError as error:

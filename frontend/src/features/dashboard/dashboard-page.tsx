@@ -22,6 +22,7 @@ import { Brand } from "./components/brand";
 import { ExpenseDetailSheet } from "./components/expense-detail-sheet";
 import { ExpenseList } from "./components/expense-list";
 import { MobileNavigation } from "./components/mobile-navigation";
+import { MobileMenu } from "./components/mobile-menu";
 import { Sidebar, type DashboardSection } from "./components/sidebar";
 import { SummaryCards } from "./components/summary-cards";
 import { AICoachWidget } from "@/features/ai-coach/ai-coach-widget";
@@ -31,6 +32,8 @@ import { useProfileImage } from "@/features/settings/use-profile-image";
 const SpendingChart = lazy(() => import("./components/spending-chart").then((module) => ({ default: module.SpendingChart })));
 const CategoryBreakdown = lazy(() => import("./components/category-breakdown").then((module) => ({ default: module.CategoryBreakdown })));
 const SettingsPage = lazy(() => import("@/features/settings/settings-page").then((module) => ({ default: module.SettingsPage })));
+const NoSpendChallengesPage = lazy(() => import("@/features/challenges/no-spend-challenges-page").then((module) => ({ default: module.NoSpendChallengesPage })));
+const SpendingCalendarPage = lazy(() => import("@/features/calendar/spending-calendar-page").then((module) => ({ default: module.SpendingCalendarPage })));
 const PAGE_SIZE = 100;
 type ListFilters = { category: string; start_date: string; end_date: string };
 
@@ -165,10 +168,10 @@ export function DashboardPage({ token, user, onUserUpdated, onSignOut, onSession
     <div className="app-frame">
       <Sidebar activeSection={activeSection} email={user.email} displayName={user.display_name} avatarUrl={profileImageUrl} transactionCount={expenses.length} onNavigate={navigate} onSignOut={onSignOut} />
       <div className="app-main">
-        <header className="topbar"><div className="mobile-brand"><Brand /></div><div className="topbar-right"><Badge variant="secondary" className="connection-badge"><span className="connection-dot" />Connected</Badge><span className="topbar-date">{dateLabel}</span><ThemeToggle /><Button variant="outline" size="icon" className="notification-button" aria-label="Reload expenses" onClick={() => setReloadKey((key) => key + 1)}><RefreshCw aria-hidden="true" /></Button><Button variant="ghost" size="icon" className="topbar-profile-button" onClick={() => navigate("settings")} aria-label="Open account settings" title="Account settings"><Avatar className="topbar-avatar"><AvatarImage src={profileImageUrl ?? undefined} alt="" /><AvatarFallback>{(user.display_name || user.email).slice(0, 1).toUpperCase()}</AvatarFallback></Avatar></Button><Button variant="ghost" size="icon-sm" className="mobile-signout" aria-label="Sign out" onClick={onSignOut}><LogOut aria-hidden="true" /></Button></div></header>
+        <header className="topbar"><div className="mobile-brand"><MobileMenu activeSection={activeSection} email={user.email} displayName={user.display_name} avatarUrl={profileImageUrl} onNavigate={navigate} onSignOut={onSignOut} /><Brand /></div><div className="topbar-right"><Badge variant="secondary" className="connection-badge"><span className="connection-dot" />Connected</Badge><span className="topbar-date">{dateLabel}</span><ThemeToggle /><Button variant="outline" size="icon" className="notification-button" aria-label="Reload expenses" onClick={() => setReloadKey((key) => key + 1)}><RefreshCw aria-hidden="true" /></Button><Button variant="ghost" size="icon" className="topbar-profile-button" onClick={() => navigate("settings")} aria-label="Open account settings" title="Account settings"><Avatar className="topbar-avatar"><AvatarImage src={profileImageUrl ?? undefined} alt="" /><AvatarFallback>{(user.display_name || user.email).slice(0, 1).toUpperCase()}</AvatarFallback></Avatar></Button><Button variant="ghost" size="icon-sm" className="mobile-signout" aria-label="Sign out" onClick={onSignOut}><LogOut aria-hidden="true" /></Button></div></header>
 
         <main className="dashboard-content" id="overview">
-          {activeSection === "settings" ? <Suspense fallback={<div className="settings-loading" role="status">Opening account settings…</div>}><SettingsPage token={token} user={user} onUserUpdated={onUserUpdated} onSessionExpired={onSessionExpired} /></Suspense> : <>
+          {activeSection === "settings" ? <Suspense fallback={<div className="settings-loading" role="status">Opening account settings…</div>}><SettingsPage token={token} user={user} onUserUpdated={onUserUpdated} onSessionExpired={onSessionExpired} /></Suspense> : activeSection === "challenges" ? <Suspense fallback={<div className="settings-loading" role="status">Opening your challenge…</div>}><NoSpendChallengesPage token={token} onSessionExpired={onSessionExpired} /></Suspense> : activeSection === "calendar" ? <Suspense fallback={<div className="settings-loading" role="status">Opening your calendar…</div>}><SpendingCalendarPage token={token} onSessionExpired={onSessionExpired} /></Suspense> : <>
           <section className="welcome-row"><div><p className="eyebrow">YOUR FINANCES, IN FOCUS</p><h1>Welcome, {user.display_name || getFriendlyName(user.email)} <span aria-hidden="true">✦</span></h1><p className="welcome-copy">Your account data, organized in one place.</p></div><Button className="add-expense-button" onClick={startCreate}><Plus data-icon="inline-start" />Add expense</Button></section>
 
           {error && <Alert variant="destructive"><AlertTitle>Couldn't load expenses</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}

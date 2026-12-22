@@ -4,18 +4,19 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from backend.app.ai.input_validation import MAX_CHAT_MESSAGE_LENGTH, validate_chat_message
+
 
 class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=1200)
-    conversation_id: int | None = Field(default=None, gt=0)
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(strict=True, min_length=1, max_length=MAX_CHAT_MESSAGE_LENGTH)
+    conversation_id: int | None = Field(default=None, gt=0, strict=True)
 
     @field_validator("message")
     @classmethod
-    def strip_message(cls, value: str) -> str:
-        value = value.strip()
-        if not value:
-            raise ValueError("Message cannot be blank")
-        return value
+    def validate_message(cls, value: str) -> str:
+        return validate_chat_message(value)
 
 
 class ExpenseChartCategory(BaseModel):

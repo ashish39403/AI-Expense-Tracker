@@ -73,3 +73,17 @@ class CategoryDistributionResponse(BaseModel):
     end_date: Date
     total: Decimal
     categories: list[CategoryDistributionItem]
+
+
+class DailyExpenseSummary(BaseModel):
+    date: Date
+    total: Decimal
+    expense_count: int
+
+
+class ExpenseCalendarResponse(BaseModel):
+    start_date: Date
+    end_date: Date
+    total: Decimal
+    expense_count: int
+    days: list[DailyExpenseSummary]

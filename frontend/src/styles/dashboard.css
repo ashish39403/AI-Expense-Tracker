@@ -34,6 +34,29 @@
 .topbar-avatar { width: 34px; height: 34px; border: 2px solid white; box-shadow: 0 0 0 1px var(--border); }
 .topbar-avatar [data-slot="avatar-fallback"] { color: #5744b6; background: #edeaff; font-size: 10px; font-weight: 700; }
 .mobile-brand { display: none; }
+.mobile-menu-trigger { display: none; }
+.mobile-nav-drawer[data-side="left"] { width: min(86vw, 330px); max-width: 330px; gap: 0; padding: 0; border-color: color-mix(in oklab, var(--primary) 12%, var(--border)); background: var(--sidebar); }
+.mobile-nav-drawer[data-open] { animation: mobile-drawer-open 240ms cubic-bezier(.32, .72, 0, 1) both !important; }
+.mobile-nav-drawer[data-closed] { animation: mobile-drawer-close 180ms cubic-bezier(.23, 1, .32, 1) both !important; }
+.mobile-nav-drawer-header { padding: 24px 20px 18px; border-bottom: 1px solid var(--sidebar-border); }
+.mobile-nav-drawer-title { padding: 0; font-size: inherit; font-weight: inherit; }
+.mobile-nav-drawer-header .brand-mark { width: 34px; height: 34px; }
+.mobile-nav-drawer-header .brand-name { font-size: 20px; }
+.mobile-nav-drawer-header [data-slot="sheet-description"] { margin-top: 8px; color: var(--muted-foreground); font-size: 10px; }
+.mobile-drawer-links { display: flex; flex-direction: column; gap: 5px; padding: 18px 13px; }
+.mobile-drawer-label { margin: 0 10px 7px; color: var(--muted-foreground); font-size: 8px; font-weight: 750; letter-spacing: .14em; }
+.mobile-drawer-link { position: relative; justify-content: flex-start; gap: 12px; width: 100%; height: 45px; padding: 0 12px; border-radius: 12px; color: var(--muted-foreground); font-size: 12px; font-weight: 560; }
+.mobile-drawer-link > svg { width: 17px; height: 17px; }
+.mobile-drawer-link.is-active { color: var(--primary); background: color-mix(in oklab, var(--primary) 9%, var(--card)); }
+.mobile-drawer-link > i { width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 11%, transparent); }
+.mobile-drawer-account { display: flex; align-items: center; gap: 10px; margin: auto 13px 14px; padding: 12px 10px 10px; border: 1px solid color-mix(in oklab, var(--border) 75%, transparent); border-radius: 15px; background: color-mix(in oklab, var(--card) 75%, transparent); }
+.mobile-drawer-avatar { width: 36px; height: 36px; flex: 0 0 36px; border: 1px solid var(--border); border-radius: 12px; }
+.mobile-drawer-user { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.mobile-drawer-user strong { overflow: hidden; color: var(--foreground); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-drawer-user span { color: var(--muted-foreground); font-size: 8px; }
+.mobile-drawer-account .button { width: 31px; height: 31px; color: var(--muted-foreground); }
+@keyframes mobile-drawer-open { from { opacity: .94; transform: translateX(-100%); } to { opacity: 1; transform: translateX(0); } }
+@keyframes mobile-drawer-close { from { opacity: 1; transform: translateX(0); } to { opacity: .94; transform: translateX(-100%); } }
 
 .dashboard-content { display: flex; width: min(100%, 1440px); flex-direction: column; gap: 24px; margin: 0 auto; padding: 34px clamp(24px, 4vw, 58px) 30px; }
 .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; scroll-margin-top: 100px; }
@@ -374,6 +397,231 @@
 .ai-action-card__status { margin: 10px 0 0; }
 .ai-action-card--confirmed .ai-action-card__status { color: var(--destructive); }
 .ai-action-card--cancelled .ai-action-card__status { color: var(--chart-2); }
+.challenge-page { display: flex; width: min(1040px, 100%); flex-direction: column; gap: 22px; margin: 0 auto; padding: 4px 0 28px; }
+.challenge-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.challenge-heading h1 { margin: 5px 0 7px; color: var(--foreground); font-size: clamp(24px, 3vw, 34px); font-weight: 680; letter-spacing: -.045em; }
+.challenge-heading h1 span { color: var(--primary); }
+.challenge-heading > div > p:last-child { margin: 0; color: var(--muted-foreground); font-size: 13px; }
+.challenge-start-button { flex: 0 0 auto; border-radius: 12px; }
+.challenge-loading { display: grid; gap: 14px; }
+.challenge-setup-card, .challenge-hero-card, .challenge-checkin-card, .challenge-empty-card { overflow: hidden; border-color: color-mix(in oklab, var(--primary) 11%, var(--border)); border-radius: 23px; background: var(--card); box-shadow: 0 14px 38px color-mix(in oklab, var(--foreground) 4%, transparent); }
+.challenge-setup-card { display: grid; gap: 21px; padding: clamp(20px, 4vw, 32px); }
+.challenge-setup-heading, .challenge-checkin-title { display: flex; align-items: center; gap: 13px; }
+.challenge-icon, .challenge-checkin-icon { display: grid; width: 43px; height: 43px; flex: 0 0 43px; place-items: center; border: 1px solid color-mix(in oklab, var(--primary) 14%, var(--border)); border-radius: 15px; color: var(--primary); background: color-mix(in oklab, var(--primary) 9%, var(--card)); }
+.challenge-icon svg, .challenge-checkin-icon svg { width: 19px; height: 19px; }
+.challenge-setup-heading h2, .challenge-checkin-title h2 { margin: 0; color: var(--foreground); font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+.challenge-setup-heading p, .challenge-checkin-title p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 11px; }
+.challenge-duration-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.challenge-duration-field legend, .challenge-category-field { margin-bottom: 10px; color: var(--foreground); font-size: 11px; font-weight: 650; }
+.challenge-duration-options { display: grid; max-width: 410px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.challenge-duration { display: flex; min-height: 62px; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); border-radius: 14px; color: var(--muted-foreground); background: var(--background); font: inherit; cursor: pointer; transition: transform 140ms cubic-bezier(.23, 1, .32, 1), border-color 160ms ease, color 160ms ease, background-color 160ms ease; }
+.challenge-duration strong { color: var(--foreground); font-size: 18px; }
+.challenge-duration span { font-size: 10px; }
+.challenge-duration.is-selected { border-color: color-mix(in oklab, var(--primary) 52%, var(--border)); color: var(--primary); background: color-mix(in oklab, var(--primary) 6%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 15%, transparent); }
+.challenge-category-field { display: grid; max-width: 410px; gap: 9px; }
+.challenge-category-field select { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; color: var(--foreground); background: var(--background); font: inherit; font-size: 12px; }
+.challenge-honesty-note { display: flex; align-items: flex-start; gap: 9px; max-width: 590px; margin: -2px 0 0; color: var(--muted-foreground); font-size: 10px; line-height: 1.55; }
+.challenge-honesty-note svg { width: 15px; height: 15px; flex: 0 0 15px; color: var(--primary); }
+.challenge-setup-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+.challenge-setup-actions .button { border-radius: 11px; }
+.challenge-active-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); align-items: stretch; gap: 14px; }
+.challenge-hero-card { position: relative; padding: clamp(19px, 3vw, 29px); color: white; border: 0; background: radial-gradient(ellipse at 88% 0%, color-mix(in oklab, #fff 20%, transparent), transparent 45%), linear-gradient(135deg, #372ca1 0%, #5946d9 54%, #8572ef 100%); box-shadow: 0 22px 48px color-mix(in oklab, var(--primary) 23%, transparent); }
+.challenge-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.challenge-status { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid color-mix(in oklab, white 20%, transparent); border-radius: 999px; color: color-mix(in oklab, white 86%, transparent); background: color-mix(in oklab, white 9%, transparent); font-size: 8px; font-weight: 750; letter-spacing: .1em; }
+.challenge-status span { width: 6px; height: 6px; border-radius: 50%; background: #9df2c0; box-shadow: 0 0 0 3px color-mix(in oklab, #9df2c0 17%, transparent); }
+.challenge-date-range { color: color-mix(in oklab, white 76%, transparent); font-size: 10px; }
+.challenge-hero-main { display: flex; min-height: 135px; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 0 11px; }
+.challenge-overline { margin: 0 0 5px; color: color-mix(in oklab, white 68%, transparent); font-size: 8px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+.challenge-hero-main h2 { margin: 0; color: white; font-size: clamp(23px, 3vw, 32px); font-weight: 680; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.challenge-day-label { margin: 7px 0 0; color: color-mix(in oklab, white 79%, transparent); font-size: 11px; }
+.challenge-day-label span { padding-inline: 4px; }
+.challenge-medallion { display: grid; width: 94px; height: 94px; flex: 0 0 94px; align-content: center; justify-items: center; border: 1px solid color-mix(in oklab, white 27%, transparent); border-radius: 29px; color: white; background: color-mix(in oklab, white 12%, transparent); box-shadow: inset 0 1px 0 color-mix(in oklab, white 20%, transparent); transform: rotate(3deg); }
+.challenge-medallion svg { width: 16px; height: 16px; margin-bottom: 2px; color: #ffe9a9; }
+.challenge-medallion strong { font-size: 23px; line-height: 1.05; }
+.challenge-medallion span { margin-top: 3px; color: color-mix(in oklab, white 76%, transparent); font-size: 8px; }
+.challenge-progress-label { display: flex; justify-content: space-between; margin: 8px 0; color: color-mix(in oklab, white 75%, transparent); font-size: 9px; }
+.challenge-progress-label strong { color: white; font-weight: 650; }
+.challenge-progress-track { height: 7px; overflow: hidden; border-radius: 99px; background: color-mix(in oklab, white 19%, transparent); }
+.challenge-progress-track span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9df2c0, #d7ffad); transform-origin: left center; transition: transform 240ms cubic-bezier(.23, 1, .32, 1); }
+.challenge-day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 20px; }
+.challenge-day-cell { position: relative; display: grid; min-height: 34px; place-items: center; border: 1px solid color-mix(in oklab, white 15%, transparent); border-radius: 10px; color: color-mix(in oklab, white 67%, transparent); background: color-mix(in oklab, white 6%, transparent); font-size: 9px; }
+.challenge-day-cell.is-today { border-color: color-mix(in oklab, white 57%, transparent); color: white; box-shadow: inset 0 0 0 1px color-mix(in oklab, white 12%, transparent); }
+.challenge-day-cell.is-no-spend { color: #173f2d; border-color: transparent; background: #a7f3c8; font-weight: 700; }
+.challenge-day-cell.is-no-spend svg { width: 12px; height: 12px; }
+.challenge-day-cell.is-spent { color: white; background: color-mix(in oklab, white 17%, transparent); }
+.challenge-day-dot { position: absolute; right: 5px; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: #ffcf9b; }
+.challenge-checkin-card { display: flex; flex-direction: column; padding: clamp(18px, 2.7vw, 25px); }
+.challenge-checkin-options { display: grid; gap: 9px; margin-top: 22px; }
+.challenge-checkin-option { display: flex; min-height: 65px; align-items: center; gap: 11px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; color: var(--foreground); background: var(--background); font: inherit; text-align: left; cursor: pointer; transition: transform 140ms cubic-bezier(.23, 1, .32, 1), border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+.challenge-checkin-option > span:nth-child(2) { display: grid; gap: 3px; }
+.challenge-checkin-option strong { font-size: 11px; font-weight: 650; }
+.challenge-checkin-option small { color: var(--muted-foreground); font-size: 9px; }
+.challenge-checkin-option > svg { width: 16px; height: 16px; margin-left: auto; }
+.challenge-checkin-option--clear > svg { color: #228b62; }
+.challenge-checkin-option--spent > svg { color: var(--primary); }
+.challenge-checkin-emoji { display: grid; width: 35px; height: 35px; flex: 0 0 35px; place-items: center; border-radius: 12px; color: var(--primary); background: color-mix(in oklab, var(--primary) 9%, var(--card)); font-size: 15px; }
+.challenge-checkin-option--clear.is-selected { border-color: color-mix(in oklab, #2fa876 42%, var(--border)); background: color-mix(in oklab, #2fa876 6%, var(--card)); }
+.challenge-checkin-option--spent.is-selected { border-color: color-mix(in oklab, var(--primary) 38%, var(--border)); background: color-mix(in oklab, var(--primary) 5%, var(--card)); }
+.challenge-kind-note { margin: auto 0 0; padding-top: 18px; color: var(--muted-foreground); font-size: 9px; line-height: 1.55; }
+.challenge-end-button { align-self: flex-start; height: 30px; margin: 10px 0 0 -9px; color: var(--muted-foreground); font-size: 9px; }
+.challenge-empty-card { display: grid; justify-items: center; padding: clamp(26px, 6vw, 50px) 20px; text-align: center; }
+.challenge-empty-art { position: relative; display: grid; width: 96px; height: 96px; place-items: center; margin-bottom: 16px; border: 1px solid color-mix(in oklab, var(--primary) 14%, var(--border)); border-radius: 31px; color: var(--primary); background: radial-gradient(circle at 35% 25%, white, color-mix(in oklab, var(--primary) 12%, var(--card))); box-shadow: 0 14px 35px color-mix(in oklab, var(--primary) 12%, transparent); transform: rotate(-5deg); }
+.challenge-empty-art svg { width: 35px; height: 35px; }
+.challenge-empty-art span, .challenge-empty-art i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #f1b1e9; box-shadow: 0 0 16px color-mix(in oklab, #f1b1e9 70%, transparent); }
+.challenge-empty-art span { top: 5px; right: 9px; }
+.challenge-empty-art i { bottom: 8px; left: 5px; width: 7px; height: 7px; background: #b3a8ff; }
+.challenge-empty-kicker { margin: 2px 0 7px; color: var(--primary); font-size: 9px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.challenge-empty-card h2 { margin: 0; color: var(--foreground); font-size: 21px; font-weight: 670; letter-spacing: -.035em; }
+.challenge-empty-card > p:not(.challenge-empty-kicker) { max-width: 380px; margin: 9px 0 18px; color: var(--muted-foreground); font-size: 11px; line-height: 1.6; }
+.challenge-empty-card .button { border-radius: 12px; }
+.challenge-history { display: grid; gap: 12px; }
+.challenge-history-heading { display: flex; align-items: flex-end; justify-content: space-between; }
+.challenge-history-heading h2 { margin: 5px 0 0; color: var(--foreground); font-size: 17px; font-weight: 650; letter-spacing: -.025em; }
+.challenge-history-heading > span { color: var(--muted-foreground); font-size: 9px; }
+.challenge-history-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.challenge-history-card { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 13px; border-color: var(--border); border-radius: 15px; background: var(--card); }
+.challenge-history-mark { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 11px; color: var(--muted-foreground); background: var(--muted); }
+.challenge-history-mark svg { width: 15px; height: 15px; }
+.challenge-history-mark.is-completed { color: #21875f; background: color-mix(in oklab, #39b887 12%, var(--card)); }
+.challenge-history-copy { display: grid; min-width: 0; gap: 4px; }
+.challenge-history-copy strong { overflow: hidden; color: var(--foreground); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.challenge-history-copy span { color: var(--muted-foreground); font-size: 8px; }
+.challenge-history-result { display: grid; flex: 0 0 auto; gap: 2px; margin-left: auto; text-align: right; }
+.challenge-history-result strong { color: var(--foreground); font-size: 12px; }
+.challenge-history-result span { color: var(--muted-foreground); font-size: 8px; }
+.spending-calendar-page { display: flex; width: min(1040px, 100%); flex-direction: column; gap: 17px; margin: 0 auto; padding: 4px 0 24px; }
+.calendar-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.calendar-page-heading h1 { margin: 5px 0 7px; color: var(--foreground); font-size: clamp(24px, 3vw, 34px); font-weight: 680; letter-spacing: -.045em; }
+.calendar-page-heading h1 span { color: var(--primary); }
+.calendar-page-heading > div > p:last-child { margin: 0; color: var(--muted-foreground); font-size: 12px; }
+.calendar-live-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid color-mix(in oklab, #38a879 20%, var(--border)); border-radius: 999px; color: color-mix(in oklab, #21875f 84%, var(--foreground)); background: color-mix(in oklab, #38a879 6%, var(--card)); font-size: 9px; font-weight: 600; white-space: nowrap; }
+.calendar-live-pill > span { width: 6px; height: 6px; border-radius: 50%; background: #38a879; box-shadow: 0 0 0 3px color-mix(in oklab, #38a879 13%, transparent); }
+.calendar-main-card, .calendar-day-detail { border: 1px solid color-mix(in oklab, var(--primary) 8%, var(--border)); border-radius: 21px; background: var(--card); box-shadow: 0 12px 34px color-mix(in oklab, var(--foreground) 4%, transparent); }
+.calendar-main-card { padding: clamp(15px, 2.5vw, 25px); }
+.calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.calendar-month-controls { display: flex; align-items: center; gap: 10px; }
+.calendar-month-controls .button { width: 33px; height: 33px; border-radius: 11px; }
+.calendar-month-controls h2 { margin: 0; color: var(--foreground); font-size: 16px; font-weight: 660; letter-spacing: -.025em; }
+.calendar-month-controls p { margin: 3px 0 0; color: var(--muted-foreground); font-size: 9px; }
+.calendar-month-total { display: grid; gap: 3px; text-align: right; }
+.calendar-month-total span, .calendar-day-total span { color: var(--muted-foreground); font-size: 9px; }
+.calendar-month-total strong { color: var(--foreground); font-size: clamp(14px, 2vw, 19px); font-weight: 690; letter-spacing: -.035em; }
+.calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.calendar-weekdays { margin-bottom: 6px; }
+.calendar-weekdays span { padding: 5px 0; color: var(--muted-foreground); font-size: 9px; font-weight: 650; text-align: center; }
+.calendar-day, .calendar-cell-skeleton, .calendar-empty-cell { min-width: 0; min-height: 73px; }
+.calendar-day { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; border: 1px solid transparent; border-radius: 12px; color: var(--muted-foreground); background: var(--background); font: inherit; text-align: left; cursor: pointer; transition: transform 140ms cubic-bezier(.23, 1, .32, 1), border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+.calendar-day--0 { background: color-mix(in oklab, var(--muted) 42%, var(--background)); }
+.calendar-day--1 { background: color-mix(in oklab, var(--primary) 7%, var(--background)); }
+.calendar-day--2 { background: color-mix(in oklab, var(--primary) 13%, var(--background)); }
+.calendar-day--3 { background: color-mix(in oklab, var(--primary) 20%, var(--background)); }
+.calendar-day--4 { color: white; background: color-mix(in oklab, var(--primary) 83%, #3e37aa); }
+.calendar-day-number { color: var(--foreground); font-size: 10px; font-weight: 600; }
+.calendar-day--4 .calendar-day-number { color: white; }
+.calendar-day strong { overflow: hidden; width: 100%; color: var(--foreground); font-size: clamp(8px, .9vw, 10px); font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-day--4 strong { color: white; }
+.calendar-day small { color: var(--muted-foreground); font-size: 7px; }
+.calendar-day--4 small { color: color-mix(in oklab, white 80%, transparent); }
+.calendar-day.is-today .calendar-day-number { display: grid; width: 19px; height: 19px; margin: -4px 0 -2px -4px; place-items: center; border-radius: 7px; color: white; background: var(--primary); }
+.calendar-day--4.is-today .calendar-day-number { color: var(--primary); background: white; }
+.calendar-day.is-selected { border-color: color-mix(in oklab, var(--primary) 58%, var(--border)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 23%, transparent), 0 5px 14px color-mix(in oklab, var(--primary) 11%, transparent); }
+.calendar-day.is-future { opacity: .34; cursor: default; }
+.calendar-grid--loading .calendar-cell-skeleton { border-radius: 12px; }
+.calendar-legend { display: flex; align-items: center; gap: 5px; margin-top: 14px; color: var(--muted-foreground); font-size: 8px; }
+.calendar-legend-cell { width: 12px; height: 12px; border-radius: 4px; }
+.calendar-legend-note { margin-left: auto; }
+.calendar-day-detail { padding: clamp(15px, 2vw, 22px); }
+.calendar-detail-heading { display: flex; align-items: center; gap: 11px; padding-bottom: 13px; border-bottom: 1px solid var(--border); }
+.calendar-detail-icon { display: grid; width: 37px; height: 37px; flex: 0 0 37px; place-items: center; border-radius: 13px; color: var(--primary); background: color-mix(in oklab, var(--primary) 9%, var(--card)); }
+.calendar-detail-icon svg { width: 17px; height: 17px; }
+.calendar-detail-heading > div:nth-child(2) { display: grid; gap: 3px; }
+.calendar-detail-heading > div:nth-child(2) > p { margin: 0; color: var(--muted-foreground); font-size: 7px; font-weight: 700; letter-spacing: .12em; }
+.calendar-detail-heading h2 { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--foreground); font-size: 13px; font-weight: 660; }
+.calendar-detail-heading h2 span { padding: 3px 6px; border-radius: 6px; color: var(--primary); background: color-mix(in oklab, var(--primary) 8%, var(--card)); font-size: 7px; font-weight: 650; }
+.calendar-day-total { display: grid; gap: 3px; margin-left: auto; text-align: right; }
+.calendar-day-total strong { color: var(--foreground); font-size: 14px; font-weight: 680; }
+.calendar-expense-list { display: grid; }
+.calendar-expense-row { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid color-mix(in oklab, var(--border) 72%, transparent); animation: calendar-row-enter 180ms cubic-bezier(.23, 1, .32, 1) both; }
+.calendar-expense-row:last-child { border-bottom: 0; }
+.calendar-expense-row:nth-child(2) { animation-delay: 35ms; }
+.calendar-expense-row:nth-child(3) { animation-delay: 70ms; }
+.calendar-expense-icon { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 11px; color: var(--primary); background: color-mix(in oklab, var(--primary) 8%, var(--card)); }
+.calendar-expense-icon svg { width: 14px; height: 14px; }
+.calendar-expense-copy { display: grid; min-width: 0; gap: 3px; }
+.calendar-expense-copy strong { overflow: hidden; color: var(--foreground); font-size: 10px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-expense-copy span { color: var(--muted-foreground); font-size: 8px; }
+.calendar-expense-amount { margin-left: auto; color: var(--foreground); font-size: 10px; font-weight: 660; white-space: nowrap; }
+.calendar-expense-loading { display: grid; gap: 7px; padding-top: 11px; }
+.calendar-no-expenses { display: flex; align-items: center; gap: 10px; padding: 17px 2px 5px; }
+.calendar-no-expenses > span { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 12px; color: #2b9266; background: color-mix(in oklab, #38a879 10%, var(--card)); }
+.calendar-no-expenses > span svg { width: 16px; height: 16px; }
+.calendar-no-expenses > div strong { color: var(--foreground); font-size: 10px; font-weight: 640; }
+.calendar-no-expenses > div p { margin: 3px 0 0; color: var(--muted-foreground); font-size: 8px; }
+.calendar-no-expenses-sparkle { width: 15px; height: 15px; margin-left: auto; color: var(--primary); }
+.calendar-load-more { margin-top: 5px; border-radius: 10px; font-size: 9px; }
+.calendar-footnote { margin: -5px 2px 0; color: var(--muted-foreground); font-size: 8px; line-height: 1.5; }
+.calendar-day:active { transform: scale(.98); }
+@keyframes calendar-row-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (hover: hover) and (pointer: fine) { .calendar-day:not(.is-future):hover { border-color: color-mix(in oklab, var(--primary) 27%, var(--border)); transform: translateY(-1px); } }
+.challenge-enter { animation: challenge-enter 230ms cubic-bezier(.23, 1, .32, 1) both; }
+.challenge-active-layout > :nth-child(2) { animation-delay: 55ms; }
+.challenge-history-card { transition: transform 160ms cubic-bezier(.23, 1, .32, 1), border-color 160ms ease, box-shadow 160ms ease; }
+.challenge-duration:active, .challenge-checkin-option:active { transform: scale(.98); }
+@keyframes challenge-enter { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (hover: hover) and (pointer: fine) {
+  .challenge-history-card:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 25%, var(--border)); box-shadow: 0 9px 24px color-mix(in oklab, var(--foreground) 6%, transparent); }
+  .challenge-duration:hover, .challenge-checkin-option:hover { border-color: color-mix(in oklab, var(--primary) 34%, var(--border)); }
+}
+@media (max-width: 980px) {
+  .challenge-active-layout { grid-template-columns: minmax(0, 1fr); }
+  .challenge-checkin-card { min-height: 280px; }
+  .calendar-day, .calendar-cell-skeleton, .calendar-empty-cell { min-height: 64px; }
+}
+@media (max-width: 640px) {
+  .challenge-page { gap: 16px; padding-bottom: 8px; }
+  .challenge-heading { align-items: flex-start; }
+  .challenge-heading h1 { max-width: 260px; font-size: 25px; }
+  .challenge-heading > div > p:last-child { max-width: 300px; font-size: 10px; line-height: 1.5; }
+  .challenge-start-button { width: 39px; height: 39px; flex: 0 0 39px; overflow: hidden; padding: 0; font-size: 0; }
+  .challenge-start-button svg { width: 17px; height: 17px; }
+  .challenge-hero-top { align-items: flex-start; }
+  .challenge-date-range { padding-top: 5px; font-size: 8px; }
+  .challenge-hero-main { min-height: 120px; }
+  .challenge-medallion { width: 80px; height: 80px; flex-basis: 80px; border-radius: 25px; }
+  .challenge-history-list { grid-template-columns: minmax(0, 1fr); }
+  .challenge-setup-card { gap: 18px; }
+  .challenge-checkin-card { min-height: 0; }
+  .challenge-setup-actions { flex-direction: column-reverse; }
+  .challenge-setup-actions .button { width: 100%; }
+  .calendar-page-heading { align-items: flex-start; }
+  .calendar-page-heading h1 { font-size: 24px; }
+  .calendar-page-heading > div > p:last-child { max-width: 245px; font-size: 9px; line-height: 1.45; }
+  .calendar-live-pill { gap: 5px; padding: 6px 7px; font-size: 7px; }
+  .calendar-main-card { padding: 12px 9px; border-radius: 17px; }
+  .calendar-toolbar { margin-bottom: 13px; }
+  .calendar-month-controls { gap: 6px; }
+  .calendar-month-controls .button { width: 29px; height: 29px; }
+  .calendar-month-controls h2 { font-size: 13px; }
+  .calendar-month-controls p { font-size: 7px; }
+  .calendar-month-total strong { font-size: 12px; }
+  .calendar-month-total span, .calendar-day-total span { font-size: 7px; }
+  .calendar-weekdays, .calendar-grid { gap: 3px; }
+  .calendar-weekdays span { font-size: 7px; }
+  .calendar-day, .calendar-cell-skeleton, .calendar-empty-cell { min-height: 49px; }
+  .calendar-day { gap: 3px; padding: 4px; border-radius: 8px; }
+  .calendar-day-number { font-size: 8px; }
+  .calendar-day strong { font-size: 7px; }
+  .calendar-day small { display: none; }
+  .calendar-day.is-today .calendar-day-number { width: 16px; height: 16px; margin: -2px 0 0 -2px; border-radius: 5px; }
+  .calendar-legend { gap: 4px; margin-top: 10px; font-size: 7px; }
+  .calendar-legend-cell { width: 10px; height: 10px; }
+  .calendar-legend-note { max-width: 90px; text-align: right; }
+  .calendar-day-detail { padding: 13px; border-radius: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .challenge-enter { animation: none; }
+  .challenge-progress-track span, .challenge-duration, .challenge-checkin-option, .challenge-history-card { transition: none; }
+}
 .ai-message-bubble [data-slot="bubble-content"] { padding: 12px 14px; border-radius: 15px; font-size: 12px; line-height: 1.7; }
 .ai-message-bubble[data-align="end"] [data-slot="bubble-content"] { color: var(--secondary-foreground); background: color-mix(in oklab, var(--secondary) 86%, white); }
 .ai-expense-chart { width: min(100%, 470px); overflow: hidden; padding: 10px; border: 1px solid color-mix(in oklab, var(--primary) 12%, var(--border)); border-radius: 14px; background: color-mix(in oklab, var(--card) 94%, var(--secondary)); }
@@ -487,7 +735,9 @@
   .app-frame { display: block; }
   .sidebar { display: none; }
   .topbar { height: 64px; justify-content: space-between; padding-inline: 22px; }
-  .mobile-brand { display: block; }
+  .mobile-brand { display: flex; align-items: center; gap: 9px; }
+  .mobile-menu-trigger { display: inline-flex; width: 34px; height: 34px; flex: 0 0 34px; margin-left: -7px; border-radius: 10px; color: var(--foreground); }
+  .mobile-menu-trigger svg { width: 19px; height: 19px; }
   .mobile-brand .brand-mark { width: 31px; height: 31px; border-radius: 10px; }
   .mobile-brand .brand-name { font-size: 18px; }
   .topbar-right { gap: 12px; }
@@ -495,12 +745,13 @@
   .dashboard-content { gap: 19px; padding: 26px 22px 110px; }
   .overview-grid { grid-template-columns: minmax(0, 1.3fr) minmax(220px, .8fr); }
   .analysis-grid { grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr); }
-  .mobile-navigation { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-around; min-height: 68px; padding: 6px 12px max(7px, env(safe-area-inset-bottom)); border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent); background: color-mix(in oklab, white 93%, transparent); backdrop-filter: blur(18px); }
+  .mobile-navigation { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 2px; min-height: 68px; padding: 6px 6px max(7px, env(safe-area-inset-bottom)); border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent); background: color-mix(in oklab, white 93%, transparent); backdrop-filter: blur(18px); }
   .mobile-signout { display: inline-flex; }
-  .mobile-nav-item { display: flex; min-width: 48px; flex-direction: column; align-items: center; gap: 4px; padding: 5px 4px; border: 0; color: var(--muted-foreground); background: transparent; font: inherit; font-size: 8px; cursor: pointer; }
+  .mobile-nav-item { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; gap: 4px; padding: 5px 2px; border: 0; color: var(--muted-foreground); background: transparent; font: inherit; font-size: 7px; cursor: pointer; }
   .mobile-nav-item svg { width: 18px; height: 18px; }
   .mobile-nav-item.is-active { color: var(--primary); }
-  .mobile-add-button { width: 43px; height: 43px; border-radius: 15px; box-shadow: 0 6px 16px color-mix(in oklab, var(--primary) 26%, transparent); }
+  .mobile-signout { display: none; }
+  .mobile-add-button { width: 39px; height: 39px; flex: 0 0 39px; border-radius: 14px; box-shadow: 0 6px 16px color-mix(in oklab, var(--primary) 26%, transparent); }
   .mobile-add-button span { margin-top: -2px; font-size: 24px; font-weight: 350; line-height: 1; }
 }
 
@@ -516,6 +767,7 @@
   .distribution-category { font-size: 9px; }
   .distribution-category small, .distribution-share small { font-size: 7px; }
   .topbar-right { gap: 9px; }
+  .connection-badge { display: none; }
   .theme-toggle { min-width: 65px; height: 32px; gap: 5px; padding-inline: 8px; border-radius: 10px; font-size: 10px; }
   .notification-button { width: 32px; height: 32px; }
   .topbar-avatar { width: 31px; height: 31px; }

@@ -1,10 +1,10 @@
-import { ChartNoAxesCombined, LayoutDashboard, LogOut, ReceiptText, Settings2 } from "lucide-react";
+import { CalendarDays, ChartNoAxesCombined, LayoutDashboard, LogOut, ReceiptText, Settings2, Trophy } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Brand } from "./brand";
 
-export type DashboardSection = "overview" | "insights" | "transactions" | "settings";
+export type DashboardSection = "overview" | "insights" | "transactions" | "calendar" | "challenges" | "settings";
 
 type SidebarProps = {
   activeSection: DashboardSection;
@@ -16,10 +16,12 @@ type SidebarProps = {
   onSignOut: () => void;
 };
 
-const navigation = [
+export const dashboardNavigation = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "insights", label: "Insights", icon: ChartNoAxesCombined },
   { id: "transactions", label: "Expenses", icon: ReceiptText },
+  { id: "calendar", label: "Calendar", icon: CalendarDays },
+  { id: "challenges", label: "No‑Spend Challenge", icon: Trophy },
   { id: "settings", label: "Settings", icon: Settings2 },
 ] as const;
 
@@ -29,7 +31,7 @@ export function Sidebar({ activeSection, email, displayName, avatarUrl, transact
       <Brand />
       <div className="sidebar-label">Your account</div>
       <nav className="side-navigation" aria-label="Main navigation">
-        {navigation.map(({ id, label, icon: Icon }) => (
+        {dashboardNavigation.map(({ id, label, icon: Icon }) => (
           <Button key={id} variant="ghost" className={`nav-link${activeSection === id ? " nav-link--active" : ""}`} aria-current={activeSection === id ? "page" : undefined} onClick={() => onNavigate(id)}>
             <Icon aria-hidden="true" />{label}{id === "transactions" && <span className="nav-count">{transactionCount}</span>}
           </Button>

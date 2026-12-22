@@ -8,6 +8,14 @@ export type CategoryDistribution = {
   categories: { category: string; amount: string; entry_count: number }[];
 };
 
+export type ExpenseCalendar = {
+  start_date: string;
+  end_date: string;
+  total: string;
+  expense_count: number;
+  days: { date: string; total: string; expense_count: number }[];
+};
+
 function buildQuery(filters: ExpenseFilters) {
   const params = new URLSearchParams();
   for (const key of ["category", "start_date", "end_date"] as const) {
@@ -23,6 +31,10 @@ export const expensesApi = {
   categoryDistribution(token: string, startDate: string, endDate: string) {
     const params = new URLSearchParams({ start_date: startDate, end_date: endDate });
     return apiRequest<CategoryDistribution>(`/expenses/category-distribution?${params}`, {}, token);
+  },
+  calendar(token: string, startDate: string, endDate: string) {
+    const params = new URLSearchParams({ start_date: startDate, end_date: endDate });
+    return apiRequest<ExpenseCalendar>(`/expenses/calendar?${params}`, {}, token);
   },
   list(token: string, filters: ExpenseFilters) {
     return apiRequest<Expense[]>(`/expenses?${buildQuery(filters)}`, {}, token);

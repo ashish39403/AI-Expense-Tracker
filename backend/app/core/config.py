@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     openai_model: str = "anthropic/claude-haiku-5.5"
     ai_timeout_seconds: int = Field(default=30, gt=0, le=120)
     ai_max_tool_calls: int = Field(default=3, gt=0, le=8)
+    langsmith_tracing: bool = False
+    langsmith_api_key: SecretStr | None = None
+    langsmith_project: str = "moneva-expense-coach-dev"
+    langsmith_endpoint: str = "https://api.smith.langchain.com"
     media_directory: Path = Path("media")
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
