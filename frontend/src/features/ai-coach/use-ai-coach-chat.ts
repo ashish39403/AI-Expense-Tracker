@@ -24,6 +24,14 @@ export type ExpenseCoachChatState = {
   resolveExpenseDeletion: (messageId: number, resolution: "confirm" | "cancel") => Promise<void>;
 };
 
+function createPendingMessageId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  return `pending-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export function useAICoachChat(token: string, onSessionExpired: () => void): ExpenseCoachChatState {
   const [messages, setMessages] = useState<CoachMessage[]>([]);
   const [conversations, setConversations] = useState<AIConversationSummary[]>([]);
@@ -81,7 +89,7 @@ export function useAICoachChat(token: string, onSessionExpired: () => void): Exp
     if (!message || isSending || isLoadingHistory || isDeletingConversation) return;
     setError(null);
     setDraft("");
-    const pendingMessageId = crypto.randomUUID();
+    const pendingMessageId = createPendingMessageId();
     setMessages((current) => [...current, { id: pendingMessageId, role: "user", text: message }]);
     setIsSending(true);
     try {

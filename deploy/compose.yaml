@@ -1,0 +1,21 @@
+services:
+  backend:
+    image: ${DOCKERHUB_USERNAME}/moneva-api:${IMAGE_TAG}
+    container_name: moneva-api
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - moneva_media:/app/media
+    restart: unless-stopped
+
+  frontend:
+    image: ${DOCKERHUB_USERNAME}/moneva-web:${IMAGE_TAG}
+    container_name: moneva-web
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  moneva_media:
