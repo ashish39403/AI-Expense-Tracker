@@ -66,7 +66,7 @@ export function AICoachChat({ chat, email, layout }: AICoachChatProps) {
             <MessageScrollerViewport>
               <MessageScrollerContent className="ai-message-list">
                 {chat.messages.map((message, index) => (
-                  <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === "user"}>
+                  <MessageScrollerItem key={message.id} messageId={message.id}>
                     <Message align={message.role === "user" ? "end" : "start"} className="ai-message-row">
                       <MessageAvatar className={message.role === "assistant" ? "ai-message-avatar ai-message-avatar--assistant" : "ai-message-avatar ai-message-avatar--user"}>
                         <Avatar><AvatarFallback>{message.role === "assistant" ? <Sparkles aria-hidden="true" /> : email.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>

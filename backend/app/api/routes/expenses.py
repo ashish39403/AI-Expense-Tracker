@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 
 from backend.app.api.dependencies import CurrentUser, DatabaseSession
 from backend.app.models import Expense
-from backend.app.schemas import CategoryDistributionResponse, ExpenseCreate, ExpenseResponse, ExpenseUpdate
+from backend.app.schemas import CategoryDistributionResponse, ExpenseCalendarResponse, ExpenseCreate, ExpenseResponse, ExpenseUpdate
 from backend.app.services.expenses import create_user_expense, delete_user_expense, get_user_expense, list_user_expenses, update_user_expense
 
 
@@ -32,6 +32,33 @@ async def category_distribution(
     categories = [{"category": name, "amount": amount, "entry_count": count} for name, amount, count in rows]
     total = sum((row["amount"] for row in categories), start=0)
     return CategoryDistributionResponse(start_date=start_date, end_date=end_date, total=total, categories=categories)
+
+
+@router.get("/calendar", response_model=ExpenseCalendarResponse)
+async def expense_calendar(
+    db: DatabaseSession,
+    current_user: CurrentUser,
+    start_date: date,
+    end_date: date,
+) -> ExpenseCalendarResponse:
+    if start_date > end_date or (end_date - start_date).days > 31:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Choose a date range of at most 32 calendar days.")
+
+    statement = (
+        select(Expense.date, func.sum(Expense.amount), func.count(Expense.id))
+        .where(Expense.user_id == current_user.id, Expense.date >= start_date, Expense.date <= end_date)
+        .group_by(Expense.date)
+        .order_by(Expense.date)
+    )
+    rows = (await db.execute(statement)).all()
+    days = [{"date": day, "total": total, "expense_count": count} for day, total, count in rows]
+    return ExpenseCalendarResponse(
+        start_date=start_date,
+        end_date=end_date,
+        total=sum((row["total"] for row in days), start=0),
+        expense_count=sum(row["expense_count"] for row in days),
+        days=days,
+    )
 
 
 async def find_owned_expense(expense_id: int, user_id: int, db: DatabaseSession) -> Expense:
