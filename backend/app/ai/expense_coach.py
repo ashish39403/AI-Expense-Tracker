@@ -238,7 +238,7 @@ async def _run_tool(tool_name: str, arguments: str, db: AsyncSession, user_id: i
     except (json.JSONDecodeError, ValidationError, ValueError) as error:
         raise ExpenseCoachProviderError("The AI returned invalid analysis arguments.") from error
 
-    raise ExpenseCoachProviderError("The AI requested an unsupported analysis tool.")
+    raise ExpenseCoachProviderError("The AI requested an unsupported analysis Tool.")
 
 
 @dataclass(frozen=True)
