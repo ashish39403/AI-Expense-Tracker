@@ -25,7 +25,7 @@ api.include_router(ai.router)
 
 @api.get("/", tags=["Health"])
 async def root():
-    return {"message": "Expense Tracker API is running"}
+    return {"message": "Expense Tracker API is running !"}
 
 
 # Keep CORS outside FastAPI's error handling so browser clients can read
