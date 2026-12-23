@@ -9,9 +9,9 @@ export class ApiError extends Error {
 }
 
 const configuredApiBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/$/, "");
-const apiBaseUrl = configuredApiBaseUrl || (typeof window !== "undefined"
+const apiBaseUrl = typeof window !== "undefined"
   ? `${window.location.protocol}//${window.location.hostname}:8000`
-  : "http://127.0.0.1:8000");
+  : configuredApiBaseUrl || "http://127.0.0.1:8000";
 
 export function apiUrl(path: string) {
   return `${apiBaseUrl}${path}`;
